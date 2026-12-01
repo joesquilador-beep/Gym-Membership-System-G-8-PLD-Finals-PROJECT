@@ -96,7 +96,7 @@ void editFields(Account& acc) {
 int main() {
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
     const std::string filename = "accounts.txt";
-    const std::string adminPass = "Arly241pashne119";
+    const std::string adminPass = "YOUR_ADMIN_PASSWORD_HERE";
     std::vector<Account> accounts = loadAccounts(filename);
 
     int choice;
