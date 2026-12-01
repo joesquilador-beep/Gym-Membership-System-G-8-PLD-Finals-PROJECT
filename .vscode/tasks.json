@@ -5,11 +5,11 @@
         {
             "label": "MSVC: Build Active C++ File",
             "type": "shell",
-            "command": "if not exist \"build\" mkdir \"build\" && call \"C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul && cl.exe /Zi /FS /EHsc /nologo /Fo\"build\\\\\" /Fd\"build\\\\${fileBasenameNoExtension}.pdb\" /Fe\"build\\\\${fileBasenameNoExtension}.exe\" \"${file}\" && echo BUILD SUCCESSFUL",
+            "command": "call \"C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat\" && if not exist \"${fileDirname}\\build\" mkdir \"${fileDirname}\\build\" && cl /EHsc /Zi /nologo \"${file}\" /Fe:\"${fileDirname}\\build\\${fileBasenameNoExtension}.exe\"",
             "options": {
-                "cwd": "${workspaceFolder}",
+                "cwd": "${fileDirname}",
                 "shell": {
-                    "executable": "C:\\Windows\\System32\\cmd.exe",
+                    "executable": "cmd.exe",
                     "args": ["/d", "/c"]
                 }
             },
