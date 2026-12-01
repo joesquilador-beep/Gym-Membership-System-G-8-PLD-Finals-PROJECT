@@ -72,3 +72,9 @@ build/
 
 # Visual Studio temporary files
 .vs/
+# Visual Studio Code temporary files
+*.exe
+*.obj
+*.ilk
+*.pdb
+users.txt
