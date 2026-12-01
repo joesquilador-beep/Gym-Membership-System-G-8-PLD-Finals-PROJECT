@@ -56,6 +56,107 @@ bool emailIsRegistered(string email) {   //the variable named emailIsRegistered 
     return false;
 }
 
+    // Load the latest saved membership information for an account.
+void loadMembership(string email, User& currentUser) {
+    ifstream membershipFile("memberships.txt");
+
+    string savedEmail;
+    string savedPlan;
+    string savedStatus;
+
+    // Default values if the account has no saved membership.
+    currentUser.membershipPlan = "None";
+    currentUser.membershipStatus = "Inactive";
+
+    while (getline(membershipFile, savedEmail) &&
+           getline(membershipFile, savedPlan) &&
+           getline(membershipFile, savedStatus)) {
+
+        if (savedEmail == email) {
+            currentUser.membershipPlan = savedPlan;
+            currentUser.membershipStatus = savedStatus;
+        }
+    }
+}
+
+
+// Save updated membership information.
+bool saveMembership(string email, string plan, string status) {
+
+    struct Membership {
+        string email;
+        string plan;
+        string status;
+    };
+
+    Membership members[100];
+    int count = 0;
+    bool found = false;
+
+    ifstream membershipFile("memberships.txt");
+
+    string savedEmail;
+    string savedPlan;
+    string savedStatus;
+
+    while (getline(membershipFile, savedEmail) &&
+           getline(membershipFile, savedPlan) &&
+           getline(membershipFile, savedStatus)) {
+
+        if (savedEmail == email) {
+
+            if (!found) {
+                members[count].email = email;
+                members[count].plan = plan;
+                members[count].status = status;
+                count++;
+                found = true;
+            }
+
+        }
+        else {
+            if (count >= 100) {
+                membershipFile.close();
+                return false;
+            }
+
+            members[count].email = savedEmail;
+            members[count].plan = savedPlan;
+            members[count].status = savedStatus;
+            count++;
+        }
+    }
+
+    membershipFile.close();
+
+    if (!found) {
+        if (count >= 100) {
+            return false;
+        }
+
+        members[count].email = email;
+        members[count].plan = plan;
+        members[count].status = status;
+        count++;
+    }
+
+    ofstream outputFile("memberships.txt");
+
+    if (!outputFile) {
+        return false;
+    }
+
+    for (int i = 0; i < count; i++) {
+        outputFile << members[i].email << '\n'
+                   << members[i].plan << '\n'
+                   << members[i].status << '\n';
+    }
+
+    outputFile.close();
+
+    return outputFile.good();
+}
+
 int main(){
     short choice;
     short choiceM;
@@ -175,9 +276,10 @@ int main(){
                     currentUser.fullName = savedFullName;
                     currentUser.email = savedEmail;
                     currentUser.password = savedPassword;
-                    currentUser.membershipPlan = "None";
-                    currentUser.membershipStatus = "Inactive";
-                    loggedIn = true;
+
+                loadMembership(currentUser.email, currentUser);
+
+loggedIn = true;
                     break;
                 }
             }
@@ -263,6 +365,7 @@ int main(){
                     cin.ignore(10000, '\n');
 
                 }
+                string previousPlan = currentUser.membershipPlan;
                 if (plan == 1) {
 
                     currentUser.membershipPlan = "Basic Plan";
@@ -291,7 +394,17 @@ int main(){
                         Sleep(1000);
                     }
                     setColor(WHITE);
+                
                 }
+                 if (plan >= 1 && plan <= 4) {
+
+                     if (saveMembership(currentUser.email, currentUser.membershipPlan, currentUser.membershipStatus)) {
+                       cout << "\nMembership plan saved successfully." << endl;
+                    } else {
+                         currentUser.membershipPlan = previousPlan;
+                         cout << "\nFailed to save membership plan." << endl;
+                    }
+}
                 break;
             }
 
@@ -315,38 +428,55 @@ int main(){
 
             case 4:
                 system("cls");
-                setColor(CYAN);
+                    setColor(CYAN);
                 cout << "\nYou selected: Renew Membership." << endl;
-                setColor(WHITE);
+                    setColor(WHITE);
+
                 if (currentUser.membershipPlan == "None") {
                     cout << "Please select a membership plan first." << endl;
-                } else {
+                } 
+                else if (saveMembership(currentUser.email, currentUser.membershipPlan, "Active")) {
                     currentUser.membershipStatus = "Active";
                     cout << "Membership renewed successfully." << endl;
+                } 
+                else {
+                    cout << "Failed to save membership information." << endl;
                 }
-                break;
+
+            break;
 
             case 5:
                 system("cls");
                 setColor(CYAN);
                 cout << "\nYou selected: Payment and Billing." << endl;
                 setColor(WHITE);
+
                 if (currentUser.membershipPlan == "None") {
                     cout << "Please select a membership plan first." << endl;
-                } else {
+                }
+                else if (saveMembership(currentUser.email, currentUser.membershipPlan, "Active")) {
                     currentUser.membershipStatus = "Active";
-                    cout << "Payment completed successfully for the " << currentUser.membershipPlan << "." << endl;
+                    cout << "Payment completed successfully for the "
+                         << currentUser.membershipPlan << "." << endl;
+                }
+                else {
+                    cout << "Failed to save membership information." << endl;
                 }
                 break;
-
+            
             case 6:
-                system("cls");
+            
+
                 setColor(CYAN);
-                cout << "\nYou selected: Membership Status." << endl;
+
+            cout << "\nYou selected: Membership Status." << endl;
+
                 setColor(WHITE);
-                cout << "\nMembership Plan: " << currentUser.membershipPlan << endl;
-                cout << "Membership Status: " << currentUser.membershipStatus << endl;
-                break;
+
+            cout << "\nMembership Plan: " << currentUser.membershipPlan << endl;
+            cout << "Membership Status: " << currentUser.membershipStatus << endl;
+            Sleep(5000); // Pause for 2 seconds to allow the user to read the information
+            break;
 
             case 7:
         system("cls");
