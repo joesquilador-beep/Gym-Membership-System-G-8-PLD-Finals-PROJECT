@@ -5,12 +5,12 @@
       "name": "C++: MSVC Debug",
       "type": "cppvsdbg",
       "request": "launch",
-      "program": "${workspaceFolder}\\build\\${fileBasenameNoExtension}.exe",
+      "program": "${fileDirname}\\build\\${fileBasenameNoExtension}.exe",
       "args": [],
       "stopAtEntry": false,
-      "cwd": "${workspaceFolder}",
+      "cwd": "${fileDirname}",
       "environment": [],
-      "console": "integratedTerminal",
+      "externalConsole": true,
       "preLaunchTask": "MSVC: Build Active C++ File"
     },
     {

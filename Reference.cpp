@@ -1,169 +1,226 @@
-
 #include <iostream>
+#include <fstream>
+#include <sstream>
 #include <string>
-#include <windows.h>
-using namespace std;
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+
+struct Account {
+    int id;
+    std::string password;
+    std::string fullName;
+    std::string birthdate;
+    std::string sex;
+    std::string job;
+};
+
+std::vector<Account> loadAccounts(const std::string& filename) {
+    std::vector<Account> accounts;
+    std::ifstream in(filename);
+    std::string line;
+
+    while (std::getline(in, line)) {
+        if (line.empty()) continue;
+        std::stringstream ss(line);
+        Account acc;
+        std::string idStr;
+
+        if (std::getline(ss, idStr, '|') &&
+            std::getline(ss, acc.password, '|') &&
+            std::getline(ss, acc.fullName, '|') &&
+            std::getline(ss, acc.birthdate, '|') &&
+            std::getline(ss, acc.sex, '|') &&
+            std::getline(ss, acc.job)) {
+            acc.id = std::stoi(idStr);
+            accounts.push_back(acc);
+        }
+    }
+    return accounts;
+}
+
+void saveAccounts(const std::string& filename, const std::vector<Account>& accounts) {
+    std::ofstream out(filename);
+    for (const auto& acc : accounts) {
+        out << acc.id << "|" << acc.password << "|" << acc.fullName << "|"
+            << acc.birthdate << "|" << acc.sex << "|" << acc.job << "\n";
+    }
+}
+
+int generateUniqueId(const std::vector<Account>& accounts) {
+    while (true) {
+        int id = 100000 + (std::rand() % 900000);
+        bool exists = false;
+        for (const auto& acc : accounts) {
+            if (acc.id == id) {
+                exists = true;
+                break;
+            }
+        }
+        if (!exists) return id;
+    }
+}
+
+void printAccount(const Account& acc) {
+    std::cout << "\nID: " << acc.id
+              << "\nFull Name: " << acc.fullName
+              << "\nBirthdate: " << acc.birthdate
+              << "\nSex: " << acc.sex
+              << "\nJob: " << acc.job << "\n";
+}
+
+void editFields(Account& acc) {
+    std::string input;
+
+    std::cout << "New Full Name (Enter to keep '" << acc.fullName << "'): ";
+    std::getline(std::cin, input);
+    if (!input.empty()) acc.fullName = input;
+
+    std::cout << "New Birthdate (Enter to keep '" << acc.birthdate << "'): ";
+    std::getline(std::cin, input);
+    if (!input.empty()) acc.birthdate = input;
+
+    std::cout << "New Sex (Enter to keep '" << acc.sex << "'): ";
+    std::getline(std::cin, input);
+    if (!input.empty()) acc.sex = input;
+
+    std::cout << "New Job (Enter to keep '" << acc.job << "'): ";
+    std::getline(std::cin, input);
+    if (!input.empty()) acc.job = input;
+
+    std::cout << "New Password (Enter to keep current): ";
+    std::getline(std::cin, input);
+    if (!input.empty()) acc.password = input;
+}
 
 int main() {
+    std::srand(static_cast<unsigned int>(std::time(nullptr)));
+    const std::string filename = "accounts.txt";
+    const std::string adminPass = "Arly241pashne119";
+    std::vector<Account> accounts = loadAccounts(filename);
 
-    short choice;
-    short choiceM;
+    int choice;
+    while (true) {
+        std::cout << "\n1. New Account"
+                  << "\n2. Check Account (by ID or Name)"
+                  << "\n3. Edit My Account"
+                  << "\n4. Admin: View All Accounts"
+                  << "\n5. Admin: Edit Any Account"
+                  << "\n6. Exit\nChoice: ";
+        if (!(std::cin >> choice)) break;
+        std::cin.ignore();
 
-    string fullName, email, password;
+        if (choice == 1) {
+            Account acc;
+            acc.id = generateUniqueId(accounts);
+            std::cout << "Full Name: ";
+            std::getline(std::cin, acc.fullName);
+            std::cout << "Birthdate: ";
+            std::getline(std::cin, acc.birthdate);
+            std::cout << "Sex: ";
+            std::getline(std::cin, acc.sex);
+            std::cout << "Job: ";
+            std::getline(std::cin, acc.job);
+            std::cout << "Create Account Password: ";
+            std::getline(std::cin, acc.password);
 
-    int running = 1;
-    int loggedIn = 0;
+            accounts.push_back(acc);
+            saveAccounts(filename, accounts);
+            std::cout << "Saved! Your ID is: " << acc.id << "\n";
+        } else if (choice == 2) {
+            std::string query;
+            std::cout << "Enter ID or Full Name: ";
+            std::getline(std::cin, query);
 
-    SetConsoleOutputCP(CP_UTF8);
+            bool found = false;
+            for (const auto& acc : accounts) {
+                if (std::to_string(acc.id) == query || acc.fullName == query) {
+                    printAccount(acc);
+                    found = true;
+                }
+            }
+            if (!found) std::cout << "Account not found.\n";
+        } else if (choice == 3) {
+            int targetId;
+            std::string pass;
+            std::cout << "Enter Account ID: ";
+            if (!(std::cin >> targetId)) {
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                std::cout << "Invalid ID.\n";
+                continue;
+            }
+            std::cin.ignore();
+            std::cout << "Enter Account Password: ";
+            std::getline(std::cin, pass);
 
-    while (running == 1) {
-
-        if (loggedIn == 0) {
-
-            // START MENU
-
-            cout << "1. Register\n";
-            cout << "2. Login\n";
-            cout << "3. Exit\n";
-            cout << "Enter choice: ";
-
-            cin >> choice;
-            cin.ignore(10000, '\n');
-
-            switch (choice) {
-
-                case 1: {
-
-                    // REGISTRATION
-
-                    int valid = 0;
-
-                    while (valid == 0) {
-
-                        cout << "Full Name: ";
-                        getline(cin, fullName);
-
-                        cout << "Email: ";
-                        getline(cin, email);
-
-                        cout << "Password: ";
-                        getline(cin, password);
-
-                        if (fullName.empty() ||
-                            email.empty() ||
-                            password.empty()) {
-
-                            cout << "All fields are required.\n";
-
-                        }
-                        else {
-
-                            valid = 1;
-                            loggedIn = 1;
-
-                        }
-
+            bool edited = false;
+            for (auto& acc : accounts) {
+                if (acc.id == targetId) {
+                    if (acc.password != pass) {
+                        std::cout << "Wrong account password.\n";
+                        edited = true;
+                        break;
                     }
-
+                    editFields(acc);
+                    saveAccounts(filename, accounts);
+                    std::cout << "Account updated.\n";
+                    edited = true;
                     break;
                 }
+            }
+            if (!edited) std::cout << "Account not found.\n";
+        } else if (choice == 4) {
+            std::string pass;
+            std::cout << "Enter Admin Password: ";
+            std::getline(std::cin, pass);
 
-                case 2: {
+            if (pass != adminPass) {
+                std::cout << "Wrong password.\n";
+                continue;
+            }
 
-                    // LOGIN
+            if (accounts.empty()) {
+                std::cout << "No accounts saved yet.\n";
+            } else {
+                for (const auto& acc : accounts) {
+                    printAccount(acc);
+                }
+            }
+        } else if (choice == 5) {
+            std::string pass;
+            std::cout << "Enter Admin Password: ";
+            std::getline(std::cin, pass);
 
-                    cout << "Email: ";
-                    getline(cin, email);
+            if (pass != adminPass) {
+                std::cout << "Wrong password.\n";
+                continue;
+            }
 
-                    cout << "Password: ";
-                    getline(cin, password);
+            int targetId;
+            std::cout << "Enter Account ID to edit: ";
+            if (!(std::cin >> targetId)) {
+                std::cin.clear();
+                std::cin.ignore(10000, '\n');
+                std::cout << "Invalid ID.\n";
+                continue;
+            }
+            std::cin.ignore();
 
-                    if (email.empty() || password.empty()) {
-
-                        cout << "All fields are required.\n";
-
-                    }
-                    else {
-
-                        loggedIn = 1;
-
-                    }
-
+            bool found = false;
+            for (auto& acc : accounts) {
+                if (acc.id == targetId) {
+                    editFields(acc);
+                    saveAccounts(filename, accounts);
+                    std::cout << "Account updated by admin.\n";
+                    found = true;
                     break;
                 }
-
-                case 3:
-
-                    cout << "Exiting program...\n";
-                    running = 0;
-                    break;
-
-                default:
-
-                    cout << "Invalid choice.\n";
-                    break;
-
             }
-
+            if (!found) std::cout << "Account not found.\n";
+        } else if (choice == 6) {
+            break;
         }
-
-        else {
-
-            // MEMBER DASHBOARD
-
-            cout << "\nWelcome, " << fullName << "!\n";
-
-            cout << "\n[1] View Membership Plans\n";
-            cout << "[2] View My Account\n";
-            cout << "[3] Update My Account Details\n";
-            cout << "[4] Renew My Membership\n";
-            cout << "[5] Make a Payment\n";
-            cout << "[6] Check My Membership Status\n";
-            cout << "[7] Logout\n";
-
-            cout << "\nEnter your choice: ";
-            cin >> choiceM;
-            cin.ignore(10000, '\n');
-
-            switch (choiceM) {
-
-                case 1:
-                    cout << "View Membership Plans.\n";
-                    break;
-
-                case 2:
-                    cout << "View My Account.\n";
-                    break;
-
-                case 3:
-                    cout << "Update My Account Details.\n";
-                    break;
-
-                case 4:
-                    cout << "Renew My Membership.\n";
-                    break;
-
-                case 5:
-                    cout << "Make a Payment.\n";
-                    break;
-
-                case 6:
-                    cout << "Check My Membership Status.\n";
-                    break;
-
-                case 7:
-                    cout << "Logging out...\n";
-                    loggedIn = 0;
-                    break;
-
-                default:
-                    cout << "Invalid choice.\n";
-                    break;
-
-            }
-
-        }
-
     }
 
     return 0;

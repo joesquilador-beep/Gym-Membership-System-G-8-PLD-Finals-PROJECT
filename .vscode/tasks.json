@@ -10,7 +10,10 @@
                 "cwd": "${fileDirname}",
                 "shell": {
                     "executable": "cmd.exe",
-                    "args": ["/d", "/c"]
+                    "args": [
+                        "/d",
+                        "/c"
+                    ]
                 }
             },
             "problemMatcher": "$msCompile",
