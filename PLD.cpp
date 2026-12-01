@@ -465,9 +465,8 @@ loggedIn = true;
                 break;
             
             case 6:
-            
-
-                setColor(CYAN);
+           
+				setColor(CYAN);
 
             cout << "\nYou selected: Membership Status." << endl;
 
@@ -475,7 +474,7 @@ loggedIn = true;
 
             cout << "\nMembership Plan: " << currentUser.membershipPlan << endl;
             cout << "Membership Status: " << currentUser.membershipStatus << endl;
-            Sleep(5000); // Pause for 2 seconds to allow the user to read the information
+            Sleep(5000); // Pause for 5 seconds to allow the user to read the information
             break;
 
             case 7:
