@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <windows.h>
 #include <fstream>
+#include <vector>
 using namespace std;
 
 // GROUP 8 MEMBERS:
@@ -29,6 +30,26 @@ using namespace std;
 
 void setColor(int color) {   // Function to set the console text color
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+void countdown() {  // Function to display a countdown from 3 to 1 with color changes
+    for (int i = 3; i >= 1; i--) {
+
+        if (i == 3) {
+            setColor(WHITE);
+        }
+        else if (i == 2) {
+            setColor(YELLOW);
+        }
+        else {
+            setColor(RED);
+        }
+
+        cout << i << "..." << endl;
+        Sleep(1000);
+    }
+
+    setColor(WHITE);
 }
 
 struct User {
@@ -81,6 +102,8 @@ void loadMembership(string email, User& currentUser) {
 
 
 // Save updated membership information.
+
+
 bool saveMembership(string email, string plan, string status) {
 
     struct Membership {
@@ -89,8 +112,7 @@ bool saveMembership(string email, string plan, string status) {
         string status;
     };
 
-    Membership members[100];
-    int count = 0;
+    vector<Membership> members;
     bool found = false;
 
     ifstream membershipFile("memberships.txt");
@@ -106,38 +128,38 @@ bool saveMembership(string email, string plan, string status) {
         if (savedEmail == email) {
 
             if (!found) {
-                members[count].email = email;
-                members[count].plan = plan;
-                members[count].status = status;
-                count++;
+                Membership member;
+
+                member.email = email;
+                member.plan = plan;
+                member.status = status;
+
+                members.push_back(member);
                 found = true;
             }
 
         }
         else {
-            if (count >= 100) {
-                membershipFile.close();
-                return false;
-            }
+            Membership member;
 
-            members[count].email = savedEmail;
-            members[count].plan = savedPlan;
-            members[count].status = savedStatus;
-            count++;
+            member.email = savedEmail;
+            member.plan = savedPlan;
+            member.status = savedStatus;
+
+            members.push_back(member);
         }
     }
 
     membershipFile.close();
 
     if (!found) {
-        if (count >= 100) {
-            return false;
-        }
+        Membership member;
 
-        members[count].email = email;
-        members[count].plan = plan;
-        members[count].status = status;
-        count++;
+        member.email = email;
+        member.plan = plan;
+        member.status = status;
+
+        members.push_back(member);
     }
 
     ofstream outputFile("memberships.txt");
@@ -146,7 +168,7 @@ bool saveMembership(string email, string plan, string status) {
         return false;
     }
 
-    for (int i = 0; i < count; i++) {
+    for (int i = 0; i < members.size(); i++) {
         outputFile << members[i].email << '\n'
                    << members[i].plan << '\n'
                    << members[i].status << '\n';
@@ -156,6 +178,7 @@ bool saveMembership(string email, string plan, string status) {
 
     return outputFile.good();
 }
+
 
 int main(){
     short choice;
@@ -179,13 +202,13 @@ int main(){
 ╩ ╩╚═╝╩ ╩╚═╝╚═╝╩╚═╚═╝╩ ╩╩╩    ╚═╝ ╩ ╚═╝ ╩ ╚═╝╩ ╩)";
 
         setColor(GREEN);
-        cout << "\nHello, welcome to the Gym Membership Management System!" << endl;
+        cout << "\nWelcome to the Gym Membership Management System!" << endl;
         setColor(WHITE);
 
         cout << "Please select an option[1-3]:" << endl;
-        cout << "\n   [1] Register" << endl;
-        cout << "   [2] Login" << endl;
-        cout << "   [3] Exit" << endl;
+        cout << "\n   [1] Register Account" << endl;
+        cout << "   [2] Log In" << endl;
+        cout << "   [3] Exit Program" << endl;
         cout << "\n\nEnter your choice: ";
 
         if (!(cin >> choice)) {
@@ -258,7 +281,7 @@ int main(){
             string savedPassword;
 
             setColor(CYAN);
-            cout << "You selected Login." << endl;
+            cout << "You selected Log In." << endl;
             setColor(WHITE);
             cout << "\n   Email: ";
             getline(cin, email);
@@ -298,6 +321,8 @@ loggedIn = true;
 
         default:
             cout << "Invalid choice. Please try again." << endl;
+
+            countdown();
             break;
         }
 
@@ -388,13 +413,8 @@ loggedIn = true;
                 else {
                     setColor(RED);
                     cout << "\nInvalid plan selection. Returning to the dashboard in:\n";
-                    for (int i = 3; i >= 1; i--) {
-                        setColor(i == 3 ? WHITE : (i == 2 ? YELLOW : RED));
-                        cout << i << "..." << endl;
-                        Sleep(1000);
-                    }
-                    setColor(WHITE);
-                
+
+                        countdown();
                 }
                  if (plan >= 1 && plan <= 4) {
 
@@ -417,6 +437,8 @@ loggedIn = true;
                 cout << "Email: " << currentUser.email << endl;
                 cout << "Membership Plan: " << currentUser.membershipPlan << endl;
                 cout << "Membership Status: " << currentUser.membershipStatus << endl;
+                cout << "\nPress any key to return to the dashboard..." << endl;
+                countdown();
                 break;
 
             case 3:
@@ -475,7 +497,7 @@ loggedIn = true;
 
             cout << "\nMembership Plan: " << currentUser.membershipPlan << endl;
             cout << "Membership Status: " << currentUser.membershipStatus << endl;
-            Sleep(5000); // Pause for 2 seconds to allow the user to read the information
+            cin.get(); // Wait for user input before returning to the dashboard
             break;
 
             case 7:
@@ -498,16 +520,10 @@ loggedIn = true;
                 cout << "\n\n\n\nInvalid choice. Please try again." << endl;
                 setColor(WHITE);
 
-                cout << "\nGoing back to the menu in ";
-                cout.flush();
-                for (int i = 3; i >= 1; i--) {
-                    setColor(i == 3 ? WHITE : (i == 2 ? YELLOW : RED));
-                    cout << i << flush;
-                    Sleep(1000);
-                    cout << "\b \b" << flush;
-                }
-                setColor(WHITE);
-
+                cout << "\nGoing back to the menu in " << flush;
+                
+                countdown();
+                
                 cout << endl;
                 system("cls");
                 break;
