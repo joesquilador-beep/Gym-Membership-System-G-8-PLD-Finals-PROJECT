@@ -32,7 +32,7 @@ void setColor(int color) {   // Function to set the console text color
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
 }
 
-void countdown() {  // Function to display a countdown from 3 to 1 with color changes
+void countdown() {   // Function to display a countdown from 3 to 1 with color changes
     for (int i = 3; i >= 1; i--) {
 
         if (i == 3) {
@@ -99,10 +99,7 @@ void loadMembership(string email, User& currentUser) {
         }
     }
 }
-
-
 // Save updated membership information.
-
 
 bool saveMembership(string email, string plan, string status) {
 
@@ -173,12 +170,10 @@ bool saveMembership(string email, string plan, string status) {
                    << members[i].plan << '\n'
                    << members[i].status << '\n';
     }
-
     outputFile.close();
 
-    return outputFile.good();
+    return !outputFile.fail();
 }
-
 
 int main(){
     short choice;
@@ -348,8 +343,7 @@ loggedIn = true;
             cout << "  [3] Edit Account Information\n";
             cout << "  [4] Renew Membership\n";
             cout << "  [5] Payment and Billing\n";
-            cout << "  [6] Membership Status\n";
-            cout << "  [7] Logout\n";
+            cout << "  [6] Logout\n";
             cout << "\n\nEnter your choice: ";
 
             if (!(cin >> choiceM)) {
@@ -414,7 +408,7 @@ loggedIn = true;
                     setColor(RED);
                     cout << "\nInvalid plan selection. Returning to the dashboard in:\n";
 
-                        countdown();
+                        
                 }
                  if (plan >= 1 && plan <= 4) {
 
@@ -424,6 +418,12 @@ loggedIn = true;
                          currentUser.membershipPlan = previousPlan;
                          cout << "\nFailed to save membership plan." << endl;
                     }
+                
+                setColor(GRAY);
+                
+                cout<< "\nPress any key to return to the dashboard..." << endl;
+                cin.get();
+                setColor(WHITE);
 }
                 break;
             }
@@ -437,8 +437,9 @@ loggedIn = true;
                 cout << "Email: " << currentUser.email << endl;
                 cout << "Membership Plan: " << currentUser.membershipPlan << endl;
                 cout << "Membership Status: " << currentUser.membershipStatus << endl;
+
                 cout << "\nPress any key to return to the dashboard..." << endl;
-                countdown();
+                cin.get();
                 break;
 
             case 3:
@@ -485,26 +486,9 @@ loggedIn = true;
                     cout << "Failed to save membership information." << endl;
                 }
                 break;
-            
+
             case 6:
-           
-				setColor(CYAN);
-
-            cout << "\nYou selected: Membership Status." << endl;
-
-                setColor(WHITE);
-
-            cout << "\nMembership Plan: " << currentUser.membershipPlan << endl;
-            cout << "Membership Status: " << currentUser.membershipStatus << endl;
-<<<<<<< HEAD
-            cin.get(); // Wait for user input before returning to the dashboard
-=======
-            Sleep(5000); // Pause for 5 seconds to allow the user to read the information
->>>>>>> 0ee70d39e82b9f53e35d7e9b364696085c8914d0
-            break;
-
-            case 7:
-        system("cls");
+            system("cls");
                 setColor(CYAN);
                 cout << "\nYou selected: Logout." << endl;
                 setColor(GREEN);
