@@ -487,9 +487,8 @@ loggedIn = true;
                 break;
             
             case 6:
-            
-
-                setColor(CYAN);
+           
+				setColor(CYAN);
 
             cout << "\nYou selected: Membership Status." << endl;
 
@@ -497,7 +496,11 @@ loggedIn = true;
 
             cout << "\nMembership Plan: " << currentUser.membershipPlan << endl;
             cout << "Membership Status: " << currentUser.membershipStatus << endl;
+<<<<<<< HEAD
             cin.get(); // Wait for user input before returning to the dashboard
+=======
+            Sleep(5000); // Pause for 5 seconds to allow the user to read the information
+>>>>>>> 0ee70d39e82b9f53e35d7e9b364696085c8914d0
             break;
 
             case 7:
