@@ -11,6 +11,23 @@ using namespace std;
 // 2. Esquilador, Jose Miguel T.
 // 3. Pontillas, Rhian Jane P.
 
+// Function to center text in the console output./////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+void centered(string text) {
+    int consoleWidth = 100;
+    int spaces = (consoleWidth - text.length()) / 2;
+
+    if (spaces < 0) {
+        spaces = 0;
+    }
+
+    for (int i = 0; i < spaces; i++) {
+        cout << " ";
+    }
+
+    cout << text << endl;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     const int BLACK = 0;
     const int DARK_BLUE = 1;
     const int DARK_GREEN = 2;
@@ -28,11 +45,14 @@ using namespace std;
     const int YELLOW = 14;
     const int WHITE = 15;
 
-void setColor(int color) {   // Function to set the console text color
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void setColor(int color) {   
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
 }
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-void countdown() {   // Function to display a countdown from 3 to 1 with color changes
+void countdown() {
     for (int i = 3; i >= 1; i--) {
 
         if (i == 3) {
@@ -44,14 +64,15 @@ void countdown() {   // Function to display a countdown from 3 to 1 with color c
         else {
             setColor(RED);
         }
-
-        cout << i << "..." << endl;
+        cout << i << flush;
         Sleep(1000);
-    }
 
+        cout << "\b \b" << flush;
+    }
     setColor(WHITE);
 }
-
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// Define a User struct to hold account information.////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 struct User {
     string fullName;
     string email;
@@ -60,17 +81,63 @@ struct User {
     string membershipStatus;
 };
 
-// Check each saved account record for a matching email.
-bool emailIsRegistered(string email) {   //the variable named emailIsRegistered is a bool containing a string function
+// Function to read all lines from a file and return them as a vector of strings.////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+vector<string> readAllLines(string fileName) {
+    vector<string> lines;
 
-    ifstream usersFile("users.txt"); //it reads the file
-    string fullName;  
-    string savedEmail;  //These three are there to declare temporary string variables to store the account information retrieved from the file.
-    string password;
-    
-				//the while uses getline to include the spaces of the data, and uses the AND function of course to get everything right so no mistakes passes
-    while (getline(usersFile, fullName) && getline(usersFile, savedEmail) && getline(usersFile, password)) {
-        if (savedEmail == email) {
+    ifstream file(fileName);
+    string line;
+
+    while (getline(file, line)) {
+        lines.push_back(line);
+    }
+
+    file.close();
+
+    return lines;
+}
+
+bool writeAllLines(string fileName, const vector<string>& lines) {
+    ofstream file(fileName);
+
+    if (!file) {
+        return false;
+    }
+
+    for (int i = 0; i < lines.size(); i++) {
+        file << lines[i] << '\n';
+    }
+
+    file.close();
+
+    return !file.fail();
+}
+
+// Update the full name of an existing account.
+bool updateFullName(string email, string newFullName) {
+
+    vector<string> lines = readAllLines("users.txt");
+
+    for (size_t i = 0; i + 2 < lines.size(); i += 3) {
+
+        if (lines[i + 1] == email) {
+
+            lines[i] = newFullName;
+
+            return writeAllLines("users.txt", lines);
+        }
+    }
+
+    return false;
+}
+
+// Check each saved account record for a matching email.////////////////////////////////////////////////////////////////////////////////
+
+bool emailIsRegistered(string email) {
+    vector<string> lines = readAllLines("users.txt");
+
+    for (int i = 1; i < lines.size(); i += 3) {
+        if (lines[i] == email) {
             return true;
         }
     }
@@ -79,27 +146,24 @@ bool emailIsRegistered(string email) {   //the variable named emailIsRegistered 
 
     // Load the latest saved membership information for an account.
 void loadMembership(string email, User& currentUser) {
-    ifstream membershipFile("memberships.txt");
 
-    string savedEmail;
-    string savedPlan;
-    string savedStatus;
+    vector<string> lines = readAllLines("memberships.txt");
 
-    // Default values if the account has no saved membership.
     currentUser.membershipPlan = "None";
     currentUser.membershipStatus = "Inactive";
 
-    while (getline(membershipFile, savedEmail) &&
-           getline(membershipFile, savedPlan) &&
-           getline(membershipFile, savedStatus)) {
+    for (int i = 0; i + 2 < lines.size(); i += 3) {
 
-        if (savedEmail == email) {
-            currentUser.membershipPlan = savedPlan;
-            currentUser.membershipStatus = savedStatus;
+        if (lines[i] == email) {
+            currentUser.membershipPlan = lines[i + 1];
+            currentUser.membershipStatus = lines[i + 2];
         }
     }
 }
+
+
 // Save updated membership information.
+
 
 bool saveMembership(string email, string plan, string status) {
 
@@ -170,23 +234,280 @@ bool saveMembership(string email, string plan, string status) {
                    << members[i].plan << '\n'
                    << members[i].status << '\n';
     }
-    outputFile.close();
-
-    return !outputFile.fail();
+        outputFile.close();
+        return !outputFile.fail();
 }
 
+//PAYMENT AND BILLING SECTION////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+void collectPayment(const string& planName, int price, bool& paid, string& method) {
+    short choice;
+    char confirm;
+
+    paid = false;
+    method = "";
+
+    while (true) {
+        setColor(CYAN);
+        cout << "\n--- PAYMENT ---" << endl;
+        setColor(WHITE);
+
+        cout << "Plan: " << planName << endl;
+        cout << "Amount due: $" << price << endl;
+        cout << "\nSelect payment method:\n";
+        cout << "   [1] Cash\n";
+        cout << "   [2] Credit/Debit Card\n";
+        cout << "   [3] GCash\n";
+        cout << "   [4] Cancel\n";
+        cout << "\nEnter your choice: ";
+
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "\nInvalid input. Please enter a number.\n";
+            continue;
+        }
+
+        cin.ignore(10000, '\n');
+
+        if (choice == 1) {
+            method = "Cash";
+        }
+        else if (choice == 2) {
+            method = "Credit/Debit Card";
+        }
+        else if (choice == 3) {
+            method = "GCash";
+        }
+        else if (choice == 4) {
+        cout << "\nPayment cancelled.\n";
+        return;
+        }
+        else {
+        cout << "\nInvalid payment choice. Please try again.\n";
+        continue;
+        }
+
+        cout << "\nPay $" << price << " via " << method << "? (Y/N): ";
+        cin >> confirm;
+        cin.ignore(10000, '\n');
+
+        if (confirm == 'Y' || confirm == 'y') {
+            paid = true;
+            break;
+        }
+        else {
+            method = "";
+            cout << "\nPayment cancelled.\n";
+            return;
+        }
+    }
+}
+
+// ==================== MEMBERSHIP PLANS ====================
+
+class Membership {
+public:
+
+    void basicPlan() {
+        setColor(GREEN);
+        cout << "\n=========== BASIC PLAN - $20 ===========" << endl;
+        setColor(WHITE);
+        cout << "Includes:\n";
+        cout << "   - Access to gym equipment\n";
+        cout << "   - Locker rooms\n";
+    }
+
+    void standardPlan() {
+        setColor(PURPLE);
+        cout << "\n========= STANDARD PLAN - $35 =========" << endl;
+        setColor(WHITE);
+        cout << "Includes:\n";
+        cout << "   - Access to gym equipment\n";
+        cout << "   - Locker rooms\n";
+        cout << "   - Group classes\n";
+    }
+
+    void premiumPlan() {
+        setColor(YELLOW);
+        cout << "\n========== PREMIUM PLAN - $50 ==========" << endl;
+        setColor(WHITE);
+        cout << "Includes:\n";
+        cout << "   - Access to gym equipment\n";
+        cout << "   - Locker rooms\n";
+        cout << "   - Group classes\n";
+        cout << "   - Personal training sessions\n";
+    }
+
+    void vipPlan() {
+        setColor(RED);
+        cout << "\n============ VIP PLAN - $100 ============" << endl;
+        setColor(WHITE);
+        cout << "Includes:\n";
+        cout << "   - Access to gym equipment\n";
+        cout << "   - Locker rooms\n";
+        cout << "   - Group classes\n";
+        cout << "   - Personal training sessions\n";
+        cout << "   - Exclusive member events\n";
+    }
+};
+
+//EDIT ACCOUNT INFORMATION SECTION////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+void EditAccountMenu(User& currentUser) {
+    short Echoice;
+
+    while (true) {
+
+        system("cls");
+
+        setColor(CYAN);
+        cout << "\n[     EDIT ACCOUNT INFORMATION     ]\n" << endl;
+
+        setColor(WHITE);
+        cout << "   [1] Change Full Name\n";
+        cout << "   [2] Change Email\n";
+        cout << "   [3] Change Password\n";
+        cout << "   [4] Back to Dashboard\n";
+        cout << "\nEnter your choice: ";
+
+        if (!(cin >> Echoice)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+
+            cout << "\nInvalid choice. Please try again.";
+            Sleep(1000);
+            continue;
+        }
+
+        cin.ignore(10000, '\n');
+
+        switch (Echoice) {
+
+            case 1: {
+                string newFullName;
+
+                cout << "\nEnter your new full name: ";
+                getline(cin, newFullName);
+
+                if (newFullName.empty()) {
+                    cout << "\nName cannot be empty.";
+                    Sleep(1000);
+                    break;
+                }
+
+                if (updateFullName(currentUser.email, newFullName)) {
+
+                    currentUser.fullName = newFullName;
+
+                    setColor(GREEN);
+                    cout << "\nName updated successfully!";
+                }
+                else {
+                    setColor(RED);
+                    cout << "\nFailed to update name.";
+                }
+
+                setColor(WHITE);
+                Sleep(1000);
+                break;
+            }
+
+            case 2:
+                cout << "\nChange Email selected.";
+                Sleep(1000);
+                break;
+
+            case 3:
+                cout << "\nChange Password selected.";
+                Sleep(1000);
+                break;
+
+            case 4:
+                return;
+
+            default:
+                cout << "\nInvalid choice. Please try again.";
+                Sleep(1000);
+                break;
+        }
+    }
+}
+
+// RENEW MEMBERSHIP SECTION/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void renewMembership(User& currentUser) {
+
+    setColor(CYAN);
+    cout << "\nYou selected: Renew Membership." << endl;
+    setColor(WHITE);
+
+    if (currentUser.membershipPlan == "None") {
+        cout << "\nPlease select a membership plan first.";
+        return;
+    }
+
+    int price = 0;
+
+    if (currentUser.membershipPlan == "Basic Plan")
+        price = 20;
+    else if (currentUser.membershipPlan == "Standard Plan")
+        price = 35;
+    else if (currentUser.membershipPlan == "Premium Plan")
+        price = 50;
+    else if (currentUser.membershipPlan == "VIP Plan")
+        price = 100;
+
+    if (price == 0) {
+        cout << "\nInvalid membership plan.";
+        return;
+    }
+
+    bool paid = false;
+    string paidWith = "";
+    string previousStatus = currentUser.membershipStatus;
+
+    collectPayment(currentUser.membershipPlan, price, paid, paidWith);
+
+    if (paid) {
+
+        if (saveMembership(currentUser.email, currentUser.membershipPlan, "Active")) {
+
+            currentUser.membershipStatus = "Active";
+
+            setColor(GREEN);
+            cout << "\nMembership renewed successfully!";
+            cout << "\nPayment confirmed via " << paidWith << ".";
+
+        }
+        else {
+            currentUser.membershipStatus = previousStatus;
+
+            setColor(RED);
+            cout << "\nFailed to save membership information.";
+        }
+
+    }
+    else {
+        setColor(RED);
+        cout << "\nRenewal cancelled or payment invalid.";
+    }
+
+    setColor(WHITE);
+}
+
+
+// Main function to run the Gym Membership Management System////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 int main(){
     short choice;
     short choiceM;
     User currentUser; // Create a User object to store the current user's information
-
+    Membership plans;
     SetConsoleOutputCP(CP_UTF8);
 
     // The main menu repeats after registration, login, or logout.
     while (true) {
         system("cls");
         setColor(BLUE);
-        cout << R"(  
+        cout << R"( 
 ╔═╗╦ ╦╔╦╗
 ║ ╦╚╦╝║║║
 ╚═╝ ╩ ╩ ╩)";
@@ -267,7 +588,7 @@ int main(){
             break;
         }
 
-        case 2: {
+        case 2: {// Log in
             system("cls");
             string email;
             string password;
@@ -359,72 +680,127 @@ loggedIn = true;
             case 1: 
             {
                 system("cls");
+
                 short plan;
-                    setColor(CYAN);
-                cout << "\nYou selected: Membership Plans." << endl;
-                    setColor(WHITE);
-                
-                cout << "\nAvailable Membership Plans:\n";
-                    setColor(GREEN);
-                cout << "   [1] Basic Plan - $20\n";
-                    setColor(PURPLE);
-                cout << "   [2] Standard Plan - $35\n";
-                    setColor(YELLOW);
-                cout << "   [3] Premium Plan - $50\n";
-                    setColor(RED);
-                cout << "   [4] VIP Plan - $100\n";
-                    setColor(WHITE);
-                cout << "\nChoose a plan to view details: ";
+                bool paid = false;
+                string paidWith = "";
+                string newPlan = "";
 
-                if (!(cin >> plan)) {
-                    cin.clear();
-                    cin.ignore(10000, '\n');
-                    plan = 0;
-                } else {
-                    cin.ignore(10000, '\n');
-
-                }
                 string previousPlan = currentUser.membershipPlan;
-                if (plan == 1) {
+                string previousStatus = currentUser.membershipStatus;
 
-                    currentUser.membershipPlan = "Basic Plan";
-                    cout << "\nYou selected the Basic Plan. This plan includes access to gym equipment and locker rooms." << endl;
+                while (true) {
+                    system("cls");
 
-                } else if (plan == 2) {
+                        setColor(CYAN);
+                    cout << "\nYou selected: Membership Plans." << endl;
+                        setColor(WHITE);
 
-                    currentUser.membershipPlan = "Standard Plan";
-                    cout << "\nYou selected the Standard Plan. This plan includes access to gym equipment, locker rooms, and group classes." << endl;
+                    cout << "\nAvailable Membership Plans:\n";
 
-                } else if (plan == 3) {
-                    currentUser.membershipPlan = "Premium Plan";
-                    cout << "\nYou selected the Premium Plan. This plan includes access to gym equipment, locker rooms, group classes, and personal training sessions." << endl;
+                        setColor(GREEN);
+                    cout << "   [1] Basic Plan - $20\n";
 
-                } else if (plan == 4) {
+                        setColor(PURPLE);
+                    cout << "   [2] Standard Plan - $35\n";
 
-                    currentUser.membershipPlan = "VIP Plan";
-                    cout << "\nYou selected the VIP Plan. This plan includes access to gym equipment, locker rooms, group classes, personal training sessions, and exclusive member events." << endl;
-                }
-                else {
-                    setColor(RED);
-                    cout << "\nInvalid plan selection. Returning to the dashboard in:\n";
+                        setColor(YELLOW);
+                    cout << "   [3] Premium Plan - $50\n";
 
-                        
-                }
-                 if (plan >= 1 && plan <= 4) {
+                        setColor(RED);
+                    cout << "   [4] VIP Plan - $100\n";
 
-                     if (saveMembership(currentUser.email, currentUser.membershipPlan, currentUser.membershipStatus)) {
-                       cout << "\nMembership plan saved successfully." << endl;
-                    } else {
-                         currentUser.membershipPlan = previousPlan;
-                         cout << "\nFailed to save membership plan." << endl;
+                        setColor(WHITE);
+                    cout << "   [5] Back to Dashboard\n";
+
+                    cout << "\nChoose a plan to view details: ";
+
+                    if (!(cin >> plan)) {
+                        cin.clear();
+                        cin.ignore(10000, '\n');
+
+                        cout << "\nInvalid input. Please try again.";
+                        Sleep(600);
+                        continue;
                     }
-                
-                setColor(GRAY);
-                
-                cout<< "\nPress any key to return to the dashboard..." << endl;
-                cin.get();
-                setColor(WHITE);
-}
+
+                    cin.ignore(10000, '\n');
+
+                    if (plan == 5) {
+                        break;
+                    }
+
+                    paid = false;
+                    paidWith = "";
+                    newPlan = "";
+
+                    if (plan == 1) {
+                        system("cls");
+                        newPlan = "Basic Plan";
+                        plans.basicPlan();
+                        collectPayment(newPlan, 20, paid, paidWith);
+
+                    } else if (plan == 2) {
+                        system("cls");
+                        newPlan = "Standard Plan";
+                        plans.standardPlan();
+                        collectPayment(newPlan, 35, paid, paidWith);
+
+                    } else if (plan == 3) {
+                        system("cls");
+                        newPlan = "Premium Plan";
+                        plans.premiumPlan();
+                        collectPayment(newPlan, 50, paid, paidWith);
+
+                    } else if (plan == 4) {
+                        system("cls");
+                        newPlan = "VIP Plan";
+                        plans.vipPlan();
+                        collectPayment(newPlan, 100, paid, paidWith);
+
+                    } else {
+                        system("cls");
+                        setColor(RED);
+                        cout << "\nInvalid plan selection.";
+                        setColor(WHITE);
+                        Sleep(600);
+                        continue;
+                    }
+
+                    if (!paid) {
+                        setColor(RED);
+                        cout << "\nPayment cancelled. No plan was activated.";
+                        setColor(WHITE);
+
+                        cout << "\nReturning to Membership Plans...";
+                        Sleep(600);
+                        continue;
+                    }
+
+                    currentUser.membershipPlan = newPlan;
+                    currentUser.membershipStatus = "Active";
+
+                    if (saveMembership(currentUser.email,
+                                       currentUser.membershipPlan,
+                                       currentUser.membershipStatus)) {
+                        setColor(GREEN);
+                        cout << "\nPayment successful via " << paidWith << "!";
+                        cout << "\nYour " << newPlan << " is now active.";
+                    } else {
+                        currentUser.membershipPlan = previousPlan;
+                        currentUser.membershipStatus = previousStatus;
+
+                        setColor(RED);
+                        cout << "\nFailed to save membership information.";
+                    }
+
+                    setColor(WHITE);
+
+                    cout << "\nPress Enter to return to the dashboard...";
+                    cin.get();
+                    break;
+                }
+
                 break;
             }
 
@@ -437,58 +813,86 @@ loggedIn = true;
                 cout << "Email: " << currentUser.email << endl;
                 cout << "Membership Plan: " << currentUser.membershipPlan << endl;
                 cout << "Membership Status: " << currentUser.membershipStatus << endl;
-
                 cout << "\nPress any key to return to the dashboard..." << endl;
                 cin.get();
                 break;
 
             case 3:
+
                 system("cls");
-                setColor(CYAN);
-                cout << "\nYou selected: Edit Account Information." << endl;
-                setColor(WHITE);
-                break;
+                EditAccountMenu(currentUser);
+                break;  
 
             case 4:
+
                 system("cls");
-                    setColor(CYAN);
-                cout << "\nYou selected: Renew Membership." << endl;
-                    setColor(WHITE);
+                renewMembership(currentUser);
+                cout << "\n\n\nPress Enter to return to dashboard...";
+                cin.get();
+                break;
 
-                if (currentUser.membershipPlan == "None") {
-                    cout << "Please select a membership plan first." << endl;
-                } 
-                else if (saveMembership(currentUser.email, currentUser.membershipPlan, "Active")) {
-                    currentUser.membershipStatus = "Active";
-                    cout << "Membership renewed successfully." << endl;
-                } 
-                else {
-                    cout << "Failed to save membership information." << endl;
-                }
+            case 5: {
 
-            break;
-
-            case 5:
                 system("cls");
                 setColor(CYAN);
+
                 cout << "\nYou selected: Payment and Billing." << endl;
+                
                 setColor(WHITE);
 
                 if (currentUser.membershipPlan == "None") {
-                    cout << "Please select a membership plan first." << endl;
-                }
-                else if (saveMembership(currentUser.email, currentUser.membershipPlan, "Active")) {
-                    currentUser.membershipStatus = "Active";
-                    cout << "Payment completed successfully for the "
-                         << currentUser.membershipPlan << "." << endl;
+                    cout << "\nPlease select a membership plan first." << endl;
                 }
                 else {
-                    cout << "Failed to save membership information." << endl;
+                    int price = 0;
+
+                    if (currentUser.membershipPlan == "Basic Plan")
+                        price = 20;
+                    else if (currentUser.membershipPlan == "Standard Plan")
+                        price = 35;
+                    else if (currentUser.membershipPlan == "Premium Plan")
+                        price = 50;
+                    else if (currentUser.membershipPlan == "VIP Plan")
+                        price = 100;
+
+                    if (price == 0) {
+                        cout << "\nInvalid membership plan." << endl;
+                    }
+                    else {
+                        bool paid = false;
+                        string paidWith = "";
+                        string previousStatus = currentUser.membershipStatus;
+
+                        collectPayment(currentUser.membershipPlan, price, paid, paidWith);
+
+                        if (paid) {
+                            if (saveMembership(currentUser.email, currentUser.membershipPlan, "Active")) {
+                                currentUser.membershipStatus = "Active";
+
+                                setColor(GREEN);
+                                cout << "\nPayment confirmed via " << paidWith << "!" << endl;
+                                cout << "Your membership is now active." << endl;
+                            }
+                            else {
+                                currentUser.membershipStatus = previousStatus;
+
+                                setColor(RED);
+                                cout << "\nFailed to save membership information." << endl;
+                            }
+                        }
+                        else {
+                            setColor(RED);
+                            cout << "\nPayment cancelled or invalid." << endl;
+                        }
+                    }
                 }
+
+                setColor(WHITE);
                 break;
+            }
 
             case 6:
-            system("cls");
+                system("cls");
                 setColor(CYAN);
                 cout << "\nYou selected: Logout." << endl;
                 setColor(GREEN);
