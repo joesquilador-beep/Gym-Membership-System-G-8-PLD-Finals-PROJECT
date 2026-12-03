@@ -11,21 +11,7 @@ using namespace std;
 // 2. Esquilador, Jose Miguel T.
 // 3. Pontillas, Rhian Jane P.
 
-// Function to center text in the console output./////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void centered(string text) {
-    int consoleWidth = 100;
-    int spaces = (consoleWidth - text.length()) / 2;
 
-    if (spaces < 0) {
-        spaces = 0;
-    }
-
-    for (int i = 0; i < spaces; i++) {
-        cout << " ";
-    }
-
-    cout << text << endl;
-}
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     const int BLACK = 0;
@@ -69,6 +55,67 @@ void countdown() {
 
         cout << "\b \b" << flush;
     }
+    setColor(WHITE);
+}
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+void centered(string text) {
+    int consoleWidth = 120;
+    int spaces = (consoleWidth - text.length()) / 2;
+
+    if (spaces < 0) {
+        spaces = 0;
+    }
+
+    cout << string(spaces, ' ') << text << endl;
+}
+
+void centeredLogo() {
+    int spaces = 45; // Moves the entire blue logo
+    setColor(BLUE);
+
+    string logo[] = {
+        " ██████╗██╗   ██╗███╗   ███╗",
+        "██╔════╝╚██╗ ██╔╝████╗ ████║",
+        "██║  ███╗╚████╔╝ ██╔████╔██║",
+        "██║   ██║ ╚██╔╝  ██║╚██╔╝██║",
+        "╚██████╔╝  ██║   ██║ ╚═╝ ██║",
+        " ╚═════╝   ╚═╝   ╚═╝     ╚═╝"
+    };
+
+    int adjustment[] = { 0, 0, 0, 0, 0, 0 };
+
+    for (int i = 0; i < 6; i++) {
+        int position = spaces + adjustment[i];
+        if (position < 0) {
+            position = 0;
+        }
+
+        cout << string(position, ' ') << logo[i] << endl;
+    }
+
+    cout << endl << endl;
+
+    int titleSpaces = 34;
+    setColor(CYAN);
+
+    string title[] = {
+        "╔╦╗╔═╗╔╦╗╔╗ ╔═╗╦═╗╔═╗╦ ╦╦╔═╗  ╔═╗╦ ╦╔═╗╔╦╗╔═╗╔╦╗",
+        "║║║║╣ ║║║╠╩╗║╣ ╠╦╝╚═╗╠═╣║╠═╝  ╚═╗╚╦╝╚═╗ ║ ║╣ ║║║",
+        "╩ ╩╚═╝╩ ╩╚═╝╚═╝╩╚═╚═╝╩ ╩╩╩    ╚═╝ ╩ ╚═╝ ╩ ╚═╝╩ ╩"
+    };
+
+    int titleAdjustment[] = { 0, 0, 0 };
+
+    for (int i = 0; i < 3; i++) {
+        int position = titleSpaces + titleAdjustment[i];
+
+        if (position < 0) {
+            position = 0;
+        }
+
+        cout << string(position, ' ') << title[i] << endl;
+    }
+
     setColor(WHITE);
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -373,7 +420,7 @@ void EditAccountMenu(User& currentUser) {
             cin.clear();
             cin.ignore(10000, '\n');
 
-            cout << "\nInvalid choice. Please try again.";
+            centered("\nInvalid choice. Please try again.");
             Sleep(1000);
             continue;
         }
@@ -412,12 +459,12 @@ void EditAccountMenu(User& currentUser) {
             }
 
             case 2:
-                cout << "\nChange Email selected.";
+                centered("\nChange Email selected.");
                 Sleep(1000);
                 break;
 
             case 3:
-                cout << "\nChange Password selected.";
+                centered("\nChange Password selected.");
                 Sleep(1000);
                 break;
 
@@ -425,7 +472,7 @@ void EditAccountMenu(User& currentUser) {
                 return;
 
             default:
-                cout << "\nInvalid choice. Please try again.";
+                centered("\nInvalid choice. Please try again.");
                 Sleep(1000);
                 break;
         }
@@ -498,34 +545,39 @@ void renewMembership(User& currentUser) {
 // Main function to run the Gym Membership Management System////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 int main(){
     short choice;
-    short choiceM;
+    short choiceMenu;
     User currentUser; // Create a User object to store the current user's information
     Membership plans;
+
     SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
 
     // The main menu repeats after registration, login, or logout.
     while (true) {
         system("cls");
-        setColor(BLUE);
-        cout << R"( 
-╔═╗╦ ╦╔╦╗
-║ ╦╚╦╝║║║
-╚═╝ ╩ ╩ ╩)";
-        setColor(CYAN);
-        cout << R"(
-╔╦╗╔═╗╔╦╗╔╗ ╔═╗╦═╗╔═╗╦ ╦╦╔═╗  ╔═╗╦ ╦╔═╗╔╦╗╔═╗╔╦╗
-║║║║╣ ║║║╠╩╗║╣ ╠╦╝╚═╗╠═╣║╠═╝  ╚═╗╚╦╝╚═╗ ║ ║╣ ║║║
-╩ ╩╚═╝╩ ╩╚═╝╚═╝╩╚═╚═╝╩ ╩╩╩    ╚═╝ ╩ ╚═╝ ╩ ╚═╝╩ ╩)";
+
+            centeredLogo();
+                //╔═╗╦ ╦╔╦╗
+                //║ ╦╚╦╝║║║
+                //╚═╝ ╩ ╩ ╩
+
+            //╔╦╗╔═╗╔╦╗╔╗ ╔═╗╦═╗╔═╗╦ ╦╦╔═╗  ╔═╗╦ ╦╔═╗╔╦╗╔═╗╔╦╗");
+            //║║║║╣ ║║║╠╩╗║╣ ╠╦╝╚═╗╠═╣║╠═╝  ╚═╗╚╦╝╚═╗ ║ ║╣ ║║║");
+            //╩ ╩╚═╝╩ ╩╚═╝╚═╝╩╚═╚═╝╩ ╩╩╩    ╚═╝ ╩ ╚═╝ ╩ ╚═╝╩ ╩");
 
         setColor(GREEN);
-        cout << "\nWelcome to the Gym Membership Management System!" << endl;
+        cout << "\n";
+        centered("Welcome to the Gym Membership Management System!");
         setColor(WHITE);
+        cout << "\n\n";
 
-        cout << "Please select an option[1-3]:" << endl;
-        cout << "\n   [1] Register Account" << endl;
-        cout << "   [2] Log In" << endl;
-        cout << "   [3] Exit Program" << endl;
-        cout << "\n\nEnter your choice: ";
+        int spaces = 45; // Adjust horizontal position
+
+                          centered("Please select an option[1-3]:");                        cout << endl <<endl;
+    cout << string(spaces, ' ') << "[1] Register Account" << endl << endl;
+    cout << string(spaces, ' ') << "[2] Log In" << endl << endl;
+    cout << string(spaces, ' ') << "[3] Exit Program" << endl << endl;
+                          centered("Enter your choice: ");
 
         if (!(cin >> choice)) {
             cin.clear();
@@ -667,7 +719,7 @@ loggedIn = true;
             cout << "  [6] Logout\n";
             cout << "\n\nEnter your choice: ";
 
-            if (!(cin >> choiceM)) {
+            if (!(cin >> choiceMenu)) {
                 cin.clear();
                 cin.ignore(10000, '\n');
                 cout << "Invalid choice. Please try again." << endl;
@@ -675,7 +727,7 @@ loggedIn = true;
             }
             cin.ignore(10000, '\n');
 
-            switch (choiceM) {
+            switch (choiceMenu) {
            
             case 1: 
             {
