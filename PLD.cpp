@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <fstream>
 #include <vector>
+#include <cstdio>
 using namespace std;
 
 // GROUP 8 MEMBERS:
@@ -32,12 +33,22 @@ using namespace std;
     const int WHITE = 15;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+//For basic color control, you can use the following function to set the console text color:
 void setColor(int color) {   
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
 }
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//For more advanced color control, you can use ANSI escape codes to set RGB colors in the console. 
+//The following function allows you to set a hex color code for the text:
+void setHexColor(string hex) {
+    int r, g, b;
 
+    sscanf(hex.c_str(), "#%02x%02x%02x", &r, &g, &b);
+
+    cout << "\033[38;2;" << r << ";" << g << ";" << b << "m";
+}
+
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//To simulate countdown its 3 secs
 void countdown() {
     for (int i = 3; i >= 1; i--) {
 
@@ -58,6 +69,7 @@ void countdown() {
     setColor(WHITE);
 }
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//It makes your text Centered
 void centered(string text) {
     int consoleWidth = 120;
     int spaces = (consoleWidth - text.length()) / 2;
@@ -69,54 +81,46 @@ void centered(string text) {
     cout << string(spaces, ' ') << text << endl;
 }
 
-void centeredLogo() {
-    int spaces = 45; // Moves the entire blue logo
-    setColor(BLUE);
+//Just the Logo with gradient thats it
+void LOGO() {
+    int spaces = 27;
+    cout << "\n";
+        string gradient[] = {
+
+            "#a84020",  // Dark brown
+            "#c24e2a",  // Light brown
+            "#D15B32",  // Medium brown
+            "#DC7042",  // Peach
+            "#E58650"   // Light peach
+
+};
 
     string logo[] = {
-        " ██████╗██╗   ██╗███╗   ███╗",
-        "██╔════╝╚██╗ ██╔╝████╗ ████║",
-        "██║  ███╗╚████╔╝ ██╔████╔██║",
-        "██║   ██║ ╚██╔╝  ██║╚██╔╝██║",
-        "╚██████╔╝  ██║   ██║ ╚═╝ ██║",
-        " ╚═════╝   ╚═╝   ╚═╝     ╚═╝"
+        " ███  ████  █████ █   █   █████ █████ █████ █   █ █████  ████  ████",
+        "█   █ █   █ █      █ █    █       █     █   ██  █ █     █     █    ",
+        "█████ ████  ████    █     ████    █     █   █ █ █ ████   ███   ███ ",
+        "█   █ █     █      █ █    █       █     █   █  ██ █         █     █",
+        "█   █ █     █████ █   █   █     █████   █   █   █ █████ ████  █████"
     };
 
-    int adjustment[] = { 0, 0, 0, 0, 0, 0 };
+    int adjustment[] = {0, 0, 0, 0, 0};
 
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 5; i++) {
         int position = spaces + adjustment[i];
+
         if (position < 0) {
             position = 0;
         }
+
+        setHexColor(gradient[i]);
 
         cout << string(position, ' ') << logo[i] << endl;
     }
 
-    cout << endl << endl;
-
-    int titleSpaces = 34;
-    setColor(CYAN);
-
-    string title[] = {
-        "╔╦╗╔═╗╔╦╗╔╗ ╔═╗╦═╗╔═╗╦ ╦╦╔═╗  ╔═╗╦ ╦╔═╗╔╦╗╔═╗╔╦╗",
-        "║║║║╣ ║║║╠╩╗║╣ ╠╦╝╚═╗╠═╣║╠═╝  ╚═╗╚╦╝╚═╗ ║ ║╣ ║║║",
-        "╩ ╩╚═╝╩ ╩╚═╝╚═╝╩╚═╚═╝╩ ╩╩╩    ╚═╝ ╩ ╚═╝ ╩ ╚═╝╩ ╩"
-    };
-
-    int titleAdjustment[] = { 0, 0, 0 };
-
-    for (int i = 0; i < 3; i++) {
-        int position = titleSpaces + titleAdjustment[i];
-
-        if (position < 0) {
-            position = 0;
-        }
-
-        cout << string(position, ' ') << title[i] << endl;
-    }
-
+    cout << "\033[0m";
     setColor(WHITE);
+
+    cout << endl << endl;
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Define a User struct to hold account information.////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -159,7 +163,7 @@ bool writeAllLines(string fileName, const vector<string>& lines) {
 
     return !file.fail();
 }
-
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Update the full name of an existing account.
 bool updateFullName(string email, string newFullName) {
 
@@ -178,6 +182,79 @@ bool updateFullName(string email, string newFullName) {
     return false;
 }
 
+bool updateEmail(string email, string newEmail) {
+
+    vector<string> userLines = readAllLines("users.txt");
+    vector<string> membershipLines = readAllLines("memberships.txt");
+
+    bool userFound = false;
+    bool membershipFound = false;
+
+    // Check if the new email is already used by another account.
+    for (size_t i = 0; i + 2 < userLines.size(); i += 3) {
+
+        if (userLines[i + 1] == newEmail && newEmail != email) {
+            return false;
+        }
+
+        if (userLines[i + 1] == email) {
+            userLines[i + 1] = newEmail;
+            userFound = true;
+        }
+    }
+
+    if (!userFound) {
+        return false;
+    }
+
+    // Find and update the email in memberships.txt.
+    for (size_t i = 0; i + 2 < membershipLines.size(); i += 3) {
+
+        if (membershipLines[i] == email) {
+            membershipLines[i] = newEmail;
+            membershipFound = true;
+        }
+    }
+
+    // Save the updated user information.
+    vector<string> originalUserLines = readAllLines("users.txt");
+
+    if (!writeAllLines("users.txt", userLines)) {
+        return false;
+    }
+
+    // Save the updated membership information if a record exists.
+    if (membershipFound) {
+
+        if (!writeAllLines("memberships.txt", membershipLines)) {
+
+            // Restore the original users.txt if saving memberships fails.
+            writeAllLines("users.txt", originalUserLines);
+
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool updatePassword(string email, string newPassword) {
+
+    vector<string> lines = readAllLines("users.txt");
+
+    for (size_t i = 0; i + 2 < lines.size(); i += 3) {
+
+        if (lines[i + 1] == email) {
+
+            lines[i + 2] = newPassword;
+
+            return writeAllLines("users.txt", lines);
+        }
+    }
+
+    return false;
+}
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Check each saved account record for a matching email.////////////////////////////////////////////////////////////////////////////////
 
 bool emailIsRegistered(string email) {
@@ -458,16 +535,68 @@ void EditAccountMenu(User& currentUser) {
                 break;
             }
 
-            case 2:
+            
+            case 2: {
+                string newEmail;
+
                 centered("\nChange Email selected.");
+                cout << "\nEnter your Email: ";
+                getline(cin, newEmail);
+
+                if (newEmail.empty()) {
+                    cout << "\nEmail cannot be empty.";
+                    Sleep(1000);
+                    break;
+                }
+
+                if (emailIsRegistered(newEmail)) {
+                    cout << "\nEmail is already registered.";
+                    Sleep(1000);
+                    break;
+                }
+
+                if (updateEmail(currentUser.email, newEmail)) {
+                    currentUser.email = newEmail;
+                    setColor(GREEN);
+                    cout << "\nEmail updated successfully!";
+                }
+                else {
+                    setColor(RED);
+                    cout << "\nFailed to update email.";
+                }
+
+                setColor(WHITE);
                 Sleep(1000);
                 break;
+            }
 
-            case 3:
+            case 3: {
+                string newPassword;
+
                 centered("\nChange Password selected.");
+                cout << "\nEnter your Password: ";
+                getline(cin, newPassword);
+
+                if (newPassword.empty()) {
+                    cout << "\nPassword cannot be empty.";
+                    Sleep(1000);
+                    break;
+                }
+
+                if (updatePassword(currentUser.email, newPassword)) {
+                    currentUser.password = newPassword;
+                    setColor(GREEN);
+                    cout << "\nPassword updated successfully!";
+                }
+                else {
+                    setColor(RED);
+                    cout << "\nFailed to update password.";
+                }
+
+                setColor(WHITE);
                 Sleep(1000);
                 break;
-
+            }
             case 4:
                 return;
 
@@ -556,28 +685,34 @@ int main(){
     while (true) {
         system("cls");
 
-            centeredLogo();
-                //╔═╗╦ ╦╔╦╗
-                //║ ╦╚╦╝║║║
-                //╚═╝ ╩ ╩ ╩
+            LOGO();
+        /*
+          ███  ████  █████ █   █   █████ █████ █████ █   █ █████  ████  ████
+         █   █ █   █ █      █ █    █       █     █   ██  █ █     █     █    
+         █████ ████  ████    █     ████    █     █   █ █ █ ████   ███   ███ 
+         █   █ █     █      █ █    █       █     █   █  ██ █         █     █
+         █   █ █     █████ █   █   █     █████   █   █   █ █████ ████  █████
+        */
 
-            //╔╦╗╔═╗╔╦╗╔╗ ╔═╗╦═╗╔═╗╦ ╦╦╔═╗  ╔═╗╦ ╦╔═╗╔╦╗╔═╗╔╦╗");
-            //║║║║╣ ║║║╠╩╗║╣ ╠╦╝╚═╗╠═╣║╠═╝  ╚═╗╚╦╝╚═╗ ║ ║╣ ║║║");
-            //╩ ╩╚═╝╩ ╩╚═╝╚═╝╩╚═╚═╝╩ ╩╩╩    ╚═╝ ╩ ╚═╝ ╩ ╚═╝╩ ╩");
+        int spaces = 47; // Adjust horizontal position
 
-        setColor(GREEN);
+        setHexColor("#D15B32");
         cout << "\n";
-        centered("Welcome to the Gym Membership Management System!");
-        setColor(WHITE);
-        cout << "\n\n";
+cout << "\033[1m";
+                    centered("W E L C O M E  T O  A P E X  F I T N E S S!");
+cout << "\033[0m";
 
-        int spaces = 45; // Adjust horizontal position
+        cout << "\n\n\n";
+          
+    setHexColor("#E58650");              cout << endl <<endl;
+    cout << string(spaces, ' ') << "[1] REGISTER ACCOUNT" << endl << endl;     
+    setHexColor("#D15B32");
+    cout << string(spaces, ' ') << "[2] LOG IN" << endl << endl;               
+    setHexColor("#99918A");
+    cout << string(spaces, ' ') << "[3] EXIT PROGRAM" << endl << endl << endl; 
+    setHexColor("#E5D5C8");
+    cout << string(spaces, ' ') << "ENTER YOUR CHOICE: ";
 
-                          centered("Please select an option[1-3]:");                        cout << endl <<endl;
-    cout << string(spaces, ' ') << "[1] Register Account" << endl << endl;
-    cout << string(spaces, ' ') << "[2] Log In" << endl << endl;
-    cout << string(spaces, ' ') << "[3] Exit Program" << endl << endl;
-                          centered("Enter your choice: ");
 
         if (!(cin >> choice)) {
             cin.clear();
@@ -615,13 +750,13 @@ int main(){
                     continue;
                 }
 
-                // Save account details as full name, email, and password on separate lines.
+               
                 ofstream usersFile("users.txt", ios::app);
                 if (!usersFile) {
                     cout << "Could not save your information. Please try again later." << endl;
                     break;
                 }
-
+                // Save account details as full name, email, and password on separate lines.
                 usersFile << currentUser.fullName << '\n'
                           << currentUser.email << '\n'
                           << currentUser.password << '\n';
@@ -644,7 +779,7 @@ int main(){
             system("cls");
             string email;
             string password;
-            string savedFullName;
+            string savedFullName;// Variables to hold saved account information
             string savedEmail;
             string savedPassword;
 
@@ -944,6 +1079,7 @@ loggedIn = true;
             }
 
             case 6:
+
                 system("cls");
                 setColor(CYAN);
                 cout << "\nYou selected: Logout." << endl;
@@ -958,6 +1094,7 @@ loggedIn = true;
                 break;
 
             default:
+
                 system("cls");
                 setColor(CYAN);
                 cout << "\n\n\n\nInvalid choice. Please try again." << endl;
