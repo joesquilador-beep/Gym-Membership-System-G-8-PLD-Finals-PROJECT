@@ -41,17 +41,20 @@ void setColor(int color) {
 //For more advanced color control, you can use ANSI escape codes to set RGB colors in the console. 
 //The following function allows you to set a hex color code for the text:
 void setHexColor(string hex) {
-    int r, g, b;
+    unsigned int r, g, b;
 
-    sscanf(hex.c_str(), "#%02x%02x%02x", &r, &g, &b);
+    if (sscanf(hex.c_str(), "#%2x%2x%2x", &r, &g, &b) != 3) {
+        return;
+    }
 
     cout << "\033[38;2;" << r << ";" << g << ";" << b << "m";
 }
+
 void bold(){
     cout << "\033[1m";
 }
-void unBold(){
-    cout << "\033[0m";
+void unbold(){
+    cout << "\033[22m";
 }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //To simulate countdown its 3 secs
@@ -76,6 +79,15 @@ void countdown() {
 
     setColor(WHITE);
 }
+void loading(int seconds) {
+
+    for (int i = 0; i < seconds; i++) {
+        cout << ".";
+        Sleep(1000);
+    }
+
+    cout << endl;
+}
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //It makes your text Centered
@@ -94,7 +106,7 @@ void centered(string text) {
 void LOGO() {
     int spaces = 26;
     cout << "\n";
-
+    cout << "\033[1m";
     string gradient[] = {
         "#a84020",  // Dark brown
         "#c24e2a",  // Light brown
@@ -125,10 +137,46 @@ void LOGO() {
         cout << string(position, ' ') << logo[i] << endl;
     }
 
-    cout << "\033[0m";
+    cout << "\033[22m";
     setColor(WHITE);
 
     cout << endl << endl;
+}
+//
+void MENU(){
+    cout <<endl;
+    int spacer = 47;
+        string gradientMenu[] = {
+
+        "#F9B078",
+        "#FF9A62",
+        "#F47B45",
+        "#E65F32",
+        "#D94F2B"
+        };
+        string menu[] = {
+
+        "█   █  █████  █   █  █   █",
+        "██ ██  █      ██  █  █   █",
+        "█ █ █  ████   █ █ █  █   █",
+        "█   █  █      █  ██  █   █",
+        "█   █  █████  █   █   ███ "
+
+        };
+
+    int adjustmentMenu[] = {0, 0, 0, 0, 0};
+
+    for (int i = 0; i < 5; i++) {
+        int position = spacer + adjustmentMenu[i];
+
+        if (position < 0) {
+            position = 0;
+        }
+
+        setHexColor(gradientMenu[i]);
+
+        cout << string(position, ' ') << menu[i] << endl;
+    }
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -490,7 +538,7 @@ public:
 };
 
 //EDIT ACCOUNT INFORMATION SECTION////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-void EditAccountMenu(User& currentUser) {
+void editAccountMenu(User& currentUser) {
     short Echoice;
 
     while (true) {
@@ -499,13 +547,12 @@ void EditAccountMenu(User& currentUser) {
 
         setColor(CYAN);
         cout << "\n[     EDIT ACCOUNT INFORMATION     ]\n" << endl;
-
         setColor(WHITE);
         cout << "   [1] Change Full Name\n";
         cout << "   [2] Change Email\n";
         cout << "   [3] Change Password\n";
         cout << "   [4] Back to Dashboard\n";
-        cout << "\nEnter your choice: ";
+        cout << "\nEnter your choice";   bold();     setHexColor("#ff9572"); cout << " 〈 "; unbold();
 
         if (!(cin >> Echoice)) {
             cin.clear();
@@ -615,7 +662,8 @@ void EditAccountMenu(User& currentUser) {
                 return;
 
             default:
-                centered("\nInvalid choice. Please try again.");
+
+                centered("Invalid choice. Please try again.");
                 Sleep(1000);
                 break;
         }
@@ -714,7 +762,7 @@ int main() {
         cout << "\n";
         bold();
         centered("W E L C O M E  T O  A P E X  F I T N E S S!");
-        unBold();
+        unbold();
 
         cout << "\n\n\n";
 
@@ -729,7 +777,7 @@ int main() {
         cout << string(spaces, ' ') << "[3] EXIT PROGRAM" << endl << endl << endl;
 
         setHexColor("#E5D5C8");
-        cout << string(spaces, ' ') << "ENTER YOUR CHOICE: ";
+        cout << string(spaces, ' ') << "ENTER YOUR CHOICE"; bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
 
         if (!(cin >> choice)) {
             cin.clear();
@@ -749,16 +797,16 @@ int main() {
                 cout <<endl;
                     setHexColor("#ff7d51");  bold();
                 centered("WELCOME TO THE REGISTRATION!"); cout <<endl <<endl;
-                    setColor(WHITE);           unBold();
+                    setColor(WHITE);           unbold();
 
                 while (!loggedIn) {
-                    cout << "   Full Name: ";
+                    cout << "   Full Name";                         bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.fullName);
                         if (currentUser.fullName == "0") {break;}
-                    cout << "\n   Email: ";
+                    cout << "\n   Email";                           bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.email);
                         if (currentUser.email == "0") {break;}
-                    cout << "\n   Password: ";
+                    cout << "\n   Password";                        bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.password);
                         if (currentUser.password == "0") {break;}
                     cout << "\n";
@@ -808,14 +856,14 @@ int main() {
                 string savedFullName; // Variables to hold saved account information
                 string savedEmail;
                 string savedPassword;
-                cout << "\n";
+                cout << "\n\n\n\n\n";
                 setHexColor("#D15B32");  bold();
-                centered("LOG IN.");
-                setColor(WHITE);           unBold();
-                cout << "\n\n   Email: ";
-                getline(cin, email);
-                cout << "\n   Password: ";
-                getline(cin, password);
+                centered("|||||||||||||||||||||||| L O G  I N ||||||||||||||||||||||||");
+                setColor(WHITE);           unbold();         cout <<"\n\n\n\n\n\n";
+                     cout << string(30, ' ') << "Email";                 bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();  
+    setHexColor("#ffa588");     getline(cin, email);       cout <<"\n\n";
+    setColor(WHITE); cout << string(30, ' ') << "Password";              bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();   
+    setHexColor("#ffa588");     getline(cin, password);
 
                 if (email.empty() || password.empty()) {
                     cout << "All fields are required." << endl;
@@ -849,23 +897,26 @@ int main() {
         
 
             case 3:
-                setHexColor("#54515080");
+                setHexColor("#545150");
                 cout << "\n\n" << string(spaces - 5.5, ' ') << "You're exiting the program in ";
                 countdown();
                 system("cls");
                 cout << "\n\n\n\n\n";   bold();
-                LOGO();                 unBold();
-                setHexColor("#cf6a38d2"); cout << endl<<endl;
+                LOGO();                 unbold();
+                setColor(WHITE); cout << endl<<endl;
                 centered("T H A N K  Y O U  F O R  V I S I T I N G  A P E X  F I T N E S S!"); cout <<endl;
                 setHexColor("#ff7650"); bold();
                 centered("R I S E  A B O V E  Y O U R  L I M I T S!!");
                 cout <<"\n\n\n\n";
-                unBold();
+                unbold();
+
                 return 0;
         
             default:
-                cout << "Invalid choice. Please try again in";
-                countdown();
+                setHexColor("#3C3C3C");
+                cout << "\n\n\n\n" << string (40, ' ') <<"Invalid choice. Please try again";    
+                loading(1);
+                Sleep(100);
                 break;
         }
 
@@ -874,26 +925,41 @@ int main() {
 
             system("cls"); // Clear the console screen for a fresh display of the member dashboard.
 
-            setColor(CYAN);
-            cout << R"(
-            ╔╦╗╔═╗╔╗╔╦ ╦
-            ║║║║╣ ║║║║ ║
-            ╩ ╩╚═╝╝╚╝╚═╝)" << endl;
+            MENU();
 
-            setColor(GREEN);
-            cout << "\n           Welcome, " << currentUser.fullName << "!" << endl;
+        /*
+            █   █ █████ █   █ █   █
+            ██ ██ █     ██  █ █   █
+            █ █ █ ████  █ █ █ █   █
+            █   █ █     █  ██ █   █
+            █   █ █████ █   █  ███ 
+        */
+            setHexColor("#F2B27D");
+            bold(); cout << endl;
+            centered("W E L C O M E ,  " + currentUser.fullName + " !");
+            unbold();
+            cout << "\n\n";
 
-            setColor(YELLOW);
-            cout << "\n          MEMBER DASHBOARD\n";
+                setHexColor("#F2B27D");
+                cout << string(spaces - 1, ' ') << "[1] MEMBERSHIP PLANS" << endl << endl;
 
-            setColor(WHITE);
-            cout << "\n  [1] Membership Plans\n";
-            cout << "  [2] My Account Information\n";
-            cout << "  [3] Edit Account Information\n";
-            cout << "  [4] Renew Membership\n";
-            cout << "  [5] Payment and Billing\n";
-            cout << "  [6] Logout\n";
-            cout << "\n\nEnter your choice: ";
+                setHexColor("#D9C5AE");
+                cout << string(spaces - 1, ' ') << "[2] MY ACCOUNT INFORMATION" << endl << endl;
+
+                setHexColor("#E58B61");
+                cout << string(spaces - 1, ' ') << "[3] EDIT ACCOUNT INFORMATION" << endl << endl;
+
+                setHexColor("#E8DCCB");
+                cout << string(spaces - 1, ' ') << "[4] RENEW MEMBERSHIP" << endl << endl;
+
+                setHexColor("#C9784E");
+                cout << string(spaces - 1, ' ') << "[5] PAYMENT AND BILLING" << endl << endl;
+
+                setHexColor("#A69B90");
+                cout << string(spaces - 1, ' ') << "[6] LOGOUT" << endl << endl << endl << endl;
+
+                setHexColor("#E5D5C8");
+                cout << string(spaces - 1.5, ' ') << "ENTER YOUR CHOICE"; bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
 
             if (!(cin >> choiceMenu)) {
                 cin.clear();
@@ -939,9 +1005,9 @@ int main() {
                         cout << "   [4] VIP Plan - $100\n";
 
                         setColor(WHITE);
-                        cout << "   [5] Back to Dashboard\n";
+                        cout << "   [5] Back to Dashboard\n\n";
 
-                        cout << "\nChoose a plan to view details: ";
+            cout <<string(40, ' ') << "Choose a plan to view details";  bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
 
                         if (!(cin >> plan)) {
                             cin.clear();
@@ -1054,7 +1120,7 @@ int main() {
 
                 case 3:
                     system("cls");
-                    EditAccountMenu(currentUser);
+                    editAccountMenu(currentUser);
                     break;
 
                 case 4:
@@ -1125,13 +1191,16 @@ int main() {
 
                 case 6:
                     system("cls");
-                    setColor(CYAN);
-                    cout << "\nYou selected: Logout." << endl;
-                    setColor(GREEN);
-                    cout << "Logging out..." << endl;
+                    
+                    setHexColor("#4EFA30");
+                    cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n" 
+                    << string(spaces + 1, ' ') 
+                    << "Logging Out";
+                    
+                    
+                    loading(2);
+                    Sleep(100);
                     setColor(WHITE);
-                    Sleep(600); // Pause for 0.6 seconds to simulate logout process
-
                     system("cls");
 
                     loggedIn = false;
