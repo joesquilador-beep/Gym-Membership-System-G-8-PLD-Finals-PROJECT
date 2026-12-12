@@ -433,23 +433,28 @@ void collectPayment(const string& planName, int price, bool& paid, string& metho
     method = "";
 
     while (true) {
-        setColor(CYAN);
-        cout << "\n--- PAYMENT ---" << endl;
+        setHexColor("#ff7d51");  bold();
+        cout << "\n\n";
+        centered ("===========  P A Y M E N T  ===========" );
+        cout << "\n";
+        unbold();
         setColor(WHITE);
 
-        cout << "Plan: " << planName << endl;
-        cout << "Amount due: $" << price << endl;
-        cout << "\nSelect payment method:\n";
-        cout << "   [1] Cash\n";
-        cout << "   [2] Credit/Debit Card\n";
-        cout << "   [3] GCash\n";
-        cout << "   [4] Cancel\n";
-        cout << "\nEnter your choice: ";
+        cout <<string(40, ' ') << "Plan: " << planName << endl;
+        cout <<string(45, ' ') << "Amount due: $" << price << endl << endl;
+        cout <<string(45, ' ') << "Select payment method:\n";
+        cout <<string(45, ' ') << "   [1] CASH\n";
+        cout <<string(45, ' ') << "   [2] CREDIT / DEBIT\n";
+        cout <<string(45, ' ') << "   [3] GCASH\n";
+        cout <<string(45, ' ') << "   [4] CANCEL\n\n";
+        cout <<string(45, ' ') << "ENTER YOUR CHOICES  "; bold();     setHexColor("#ff9572"); cout << " 〈 "; unbold();
 
         if (!(cin >> choice)) {
             cin.clear();
             cin.ignore(10000, '\n');
-            cout << "\nInvalid input. Please enter a number.\n";
+            cout << "\nInvalid input. Please enter a number";
+            loading (3);
+            system("cls");
             continue;
         }
 
@@ -465,7 +470,9 @@ void collectPayment(const string& planName, int price, bool& paid, string& metho
             method = "GCash";
         }
         else if (choice == 4) {
-            cout << "\nPayment cancelled.\n";
+            setColor (RED);
+			cout << "\n\n\n\n\n\n\n\nPayment cancelled.";
+			setColor (WHITE);
             return;
         }
         else {
@@ -473,7 +480,7 @@ void collectPayment(const string& planName, int price, bool& paid, string& metho
             continue;
         }
 
-        cout << "\nPay $" << price << " via " << method << "? (Y/N): ";
+        cout << "\n" <<string(45, ' ') << "Pay $" << price << " via " << method << "? (Y/N): ";
         cin >> confirm;
         cin.ignore(10000, '\n');
 
@@ -483,7 +490,9 @@ void collectPayment(const string& planName, int price, bool& paid, string& metho
         }
         else {
             method = "";
-            cout << "\nPayment cancelled.\n";
+            setColor (RED);
+            cout <<string(45, ' ') << "Payment cancelled.\n";
+            setColor (WHITE);
             return;
         }
     }
@@ -496,44 +505,52 @@ public:
 
     void basicPlan() {
         setColor(GREEN);
-        cout << "\n=========== BASIC PLAN - $20 ===========" << endl;
+        cout << "\n\n\n";
+        centered ("===========  B A S I C  P L A N  -  $ 2 0  ===========");
+        cout << "\n";
         setColor(WHITE);
-        cout << "Includes:\n";
-        cout << "   - Access to gym equipment\n";
-        cout << "   - Locker rooms\n";
+        cout <<string(40, ' ') << "Includes:\n";
+        cout <<string(45, ' ') << "- Access to gym equipment\n";
+        cout <<string(45, ' ') << "- Locker rooms\n";
     }
 
     void standardPlan() {
         setColor(PURPLE);
-        cout << "\n========= STANDARD PLAN - $35 =========" << endl;
+        cout << "\n\n";
+        centered ( "=========  S T A N D A R D  P L A N  -  $ 3 5  =========" );
+        cout << "\n";
         setColor(WHITE);
-        cout << "Includes:\n";
-        cout << "   - Access to gym equipment\n";
-        cout << "   - Locker rooms\n";
-        cout << "   - Group classes\n";
+        cout <<string(40, ' ') << "Includes:\n";
+        cout <<string(45, ' ') << "- Access to gym equipment\n";
+        cout <<string(45, ' ') << "- Locker rooms\n";
+        cout <<string(45, ' ') << "- Group classes\n";
     }
 
     void premiumPlan() {
         setColor(YELLOW);
-        cout << "\n========== PREMIUM PLAN - $50 ==========" << endl;
+        cout << "\n\n";
+        centered ("==========  P R E M I U M  P L A N  -  $ 5 0  ==========");
+        cout << "\n";
         setColor(WHITE);
-        cout << "Includes:\n";
-        cout << "   - Access to gym equipment\n";
-        cout << "   - Locker rooms\n";
-        cout << "   - Group classes\n";
-        cout << "   - Personal training sessions\n";
+        cout <<string(40, ' ') << "Includes:\n";
+        cout <<string(45, ' ') << "- Access to gym equipment\n";
+        cout <<string(45, ' ') << "- Locker rooms\n";
+        cout <<string(45, ' ') << "- Group classes\n";
+        cout <<string(45, ' ') << "- Personal training sessions\n";
     }
 
     void vipPlan() {
         setColor(RED);
-        cout << "\n============ VIP PLAN - $100 ============" << endl;
+        cout << "\n\n";
+        centered ( "============  V I P  P L A N  -  $ 1 0 0 ============" );
+        cout << "\n";
         setColor(WHITE);
-        cout << "Includes:\n";
-        cout << "   - Access to gym equipment\n";
-        cout << "   - Locker rooms\n";
-        cout << "   - Group classes\n";
-        cout << "   - Personal training sessions\n";
-        cout << "   - Exclusive member events\n";
+        cout <<string(40, ' ') << "Includes:\n";
+        cout <<string(45, ' ') << "- Access to gym equipment\n";
+        cout <<string(45, ' ') << "- Locker rooms\n";
+        cout <<string(45, ' ') << "- Group classes\n";
+        cout <<string(45, ' ') << "- Personal training sessions\n";
+        cout <<string(45, ' ') << "- Exclusive member events\n";
     }
 };
 
@@ -544,21 +561,23 @@ void editAccountMenu(User& currentUser) {
     while (true) {
 
         system("cls");
-
-        setColor(CYAN);
-        cout << "\n[     EDIT ACCOUNT INFORMATION     ]\n" << endl;
+		cout << "\n\n";
+        bold();     setHexColor("#ff9572");
+        centered ( "============  E D I T  A C C O U N T  I N F O R M A T I O N  ============" );
+        cout << "\n\n\n";
+        unbold();
         setColor(WHITE);
-        cout << "   [1] Change Full Name\n";
-        cout << "   [2] Change Email\n";
-        cout << "   [3] Change Password\n";
-        cout << "   [4] Back to Dashboard\n";
-        cout << "\nEnter your choice";   bold();     setHexColor("#ff9572"); cout << " 〈 "; unbold();
+        cout <<string(45, ' ') << "[1] Change Full Name\n\n";
+        cout <<string(45, ' ') << "[2] Change Email\n\n";
+        cout <<string(45, ' ') << "[3] Change Password\n\n";
+        cout <<string(45, ' ') << "[4] Back to Dashboard\n\n";
+        cout << "\n\n" <<string(40, ' ') << "Enter your choice";   bold();     setHexColor("#ff9572"); cout << " 〈 "; unbold();
 
         if (!(cin >> Echoice)) {
             cin.clear();
             cin.ignore(10000, '\n');
 
-            centered("\nInvalid choice. Please try again.");
+            centered("Invalid choice. Please try again.");
             Sleep(1000);
             continue;
         }
@@ -569,12 +588,12 @@ void editAccountMenu(User& currentUser) {
 
             case 1: {
                 string newFullName;
-
-                cout << "\nEnter your new full name: ";
+                setColor (WHITE);
+                cout << "\n Enter your new full name"; bold();     setHexColor("#ff9572"); cout << " 〈 "; unbold();
                 getline(cin, newFullName);
 
                 if (newFullName.empty()) {
-                    cout << "\nName cannot be empty.";
+                    cout << "\n Name cannot be empty.";
                     Sleep(1000);
                     break;
                 }
@@ -598,19 +617,18 @@ void editAccountMenu(User& currentUser) {
 
             case 2: {
                 string newEmail;
-
-                centered("\nChange Email selected.");
-                cout << "\nEnter your Email: ";
+                setColor(WHITE);
+                cout << "\n Enter your Email"; bold();     setHexColor("#ff9572"); cout << " 〈 "; unbold();
                 getline(cin, newEmail);
 
                 if (newEmail.empty()) {
-                    cout << "\nEmail cannot be empty.";
+                    cout << "\n Email cannot be empty.";
                     Sleep(1000);
                     break;
                 }
 
                 if (newEmail != currentUser.email && emailIsRegistered(newEmail)) {
-                    cout << "\nEmail is already registered.";
+                    cout << "\n Email is already registered.";
                     Sleep(1000);
                     break;
                 }
@@ -618,11 +636,11 @@ void editAccountMenu(User& currentUser) {
                 if (updateEmail(currentUser.email, newEmail)) {
                     currentUser.email = newEmail;
                     setColor(GREEN);
-                    cout << "\nEmail updated successfully!";
+                    cout << "\n Email updated successfully!";
                 }
                 else {
                     setColor(RED);
-                    cout << "\nFailed to update email.";
+                    cout << "\n Failed to update email.";
                 }
 
                 setColor(WHITE);
@@ -632,13 +650,12 @@ void editAccountMenu(User& currentUser) {
 
             case 3: {
                 string newPassword;
-
-                centered("\nChange Password selected.");
-                cout << "\nEnter your Password: ";
+                setColor (WHITE);
+                cout << "\n Enter your Password"; bold();     setHexColor("#ff9572"); cout << " 〈 "; unbold();
                 getline(cin, newPassword);
 
                 if (newPassword.empty()) {
-                    cout << "\nPassword cannot be empty.";
+                    cout << "\n Password cannot be empty.";
                     Sleep(1000);
                     break;
                 }
@@ -675,7 +692,8 @@ void editAccountMenu(User& currentUser) {
 void renewMembership(User& currentUser) {
 
     setColor(CYAN);
-    cout << "\nYou selected: Renew Membership." << endl;
+    centered ( "===========  R E N E W  M E M B E R S H I P  ===========" );
+    cout << "\n\n";
     setColor(WHITE);
 
     if (currentUser.membershipPlan == "None") {
@@ -712,7 +730,7 @@ void renewMembership(User& currentUser) {
             currentUser.membershipStatus = "Active";
 
             setColor(GREEN);
-            cout << "\nMembership renewed successfully!";
+            cout << "\n\n\n\n\n\nMembership renewed successfully!";
             cout << "\nPayment confirmed via " << paidWith << ".";
 
         }
@@ -724,10 +742,7 @@ void renewMembership(User& currentUser) {
         }
 
     }
-    else {
-        setColor(RED);
-        cout << "\nRenewal cancelled or payment invalid.";
-    }
+    
 
     setColor(WHITE);
 }
@@ -782,7 +797,9 @@ int main() {
         if (!(cin >> choice)) {
             cin.clear();
             cin.ignore(10000, '\n');
-            cout << "Invalid choice. Please try again." << endl;
+            setHexColor("#3C3C3C");
+                cout << "\n\n\n\n" << string (40, ' ') <<"Invalid choice. Please try again";    
+                loading(2);
             continue;
         }
 
@@ -793,6 +810,7 @@ int main() {
         // Handle registration and login choices.
         switch (choice) {
             case 1: {
+            	int alreadyRegistered = 0;
                 system("cls");
                 cout <<endl;
                     setHexColor("#ff7d51");  bold();
@@ -800,30 +818,45 @@ int main() {
                     setColor(WHITE);           unbold();
 
                 while (!loggedIn) {
+					if (alreadyRegistered == 1) {
+					cout <<endl;
+                    setHexColor("#ff7d51");  bold();
+                	centered("WELCOME TO THE REGISTRATION!"); cout <<endl <<endl;
+                    setColor(WHITE);           unbold();
+					}
                     cout << "   Full Name";                         bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.fullName);
                         if (currentUser.fullName == "0") {break;}
+                        setColor(WHITE);
                     cout << "\n   Email";                           bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.email);
                         if (currentUser.email == "0") {break;}
+                        setColor(WHITE);
                     cout << "\n   Password";                        bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.password);
                         if (currentUser.password == "0") {break;}
                     cout << "\n";
                     if (currentUser.fullName.empty() || currentUser.email.empty() || currentUser.password.empty()) {
                         cout << "All fields are required. Please try again." << endl;
+                        system ("cls");
                         continue;
                     }
 
                     if (emailIsRegistered(currentUser.email)) {
-                        cout << "That email is already registered. Please try again." << endl;
+                    	setColor (RED);
+                        cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nThat email is already registered. Please try again";
+                        alreadyRegistered = 1;
+                        loading (3);
+                        setColor (WHITE);
+                        system ("cls");
                         continue;
                     }
 
                     ofstream usersFile("users.txt", ios::app);
 
                     if (!usersFile) {
-                        cout << "Could not save your information. Please try again later." << endl;
+                        cout << "\n" <<string(45, ' ') << "Could not save your information. Please try again later." << endl;
+                        system ("cls");
                         break;
                     }
 
@@ -834,7 +867,8 @@ int main() {
                     usersFile.close();
 
                     if (!usersFile) {
-                        cout << "Could not save your information. Please try again later." << endl;
+                        cout << "\n" <<string(45, ' ') << "\n" <<string(45, ' ') << "Could not save your information. Please try again later." << endl;
+                        system ("cls");
                         break;
                     }
 
@@ -915,8 +949,7 @@ int main() {
             default:
                 setHexColor("#3C3C3C");
                 cout << "\n\n\n\n" << string (40, ' ') <<"Invalid choice. Please try again";    
-                loading(1);
-                Sleep(100);
+                loading(2);
                 break;
         }
 
@@ -952,11 +985,8 @@ int main() {
                 setHexColor("#E8DCCB");
                 cout << string(spaces - 1, ' ') << "[4] RENEW MEMBERSHIP" << endl << endl;
 
-                setHexColor("#C9784E");
-                cout << string(spaces - 1, ' ') << "[5] PAYMENT AND BILLING" << endl << endl;
-
                 setHexColor("#A69B90");
-                cout << string(spaces - 1, ' ') << "[6] LOGOUT" << endl << endl << endl << endl;
+                cout << string(spaces - 1, ' ') << "[5] LOGOUT" << endl << endl << endl << endl;
 
                 setHexColor("#E5D5C8");
                 cout << string(spaces - 1.5, ' ') << "ENTER YOUR CHOICE"; bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
@@ -964,6 +994,7 @@ int main() {
             if (!(cin >> choiceMenu)) {
                 cin.clear();
                 cin.ignore(10000, '\n');
+                setColor (RED); 
                 cout << "Invalid choice. Please try again." << endl;
                 continue;
             }
@@ -985,29 +1016,31 @@ int main() {
 
                     while (true) {
                         system("cls");
+                        cout << "\n\n\n\n\n";
 
                         setColor(CYAN);
-                        cout << "\nYou selected: Membership Plans." << endl;
+                        centered ("You selected: Membership Plans.");
+                        cout << "\n";
 
                         setColor(WHITE);
-                        cout << "\nAvailable Membership Plans:\n";
+                        centered ( "Available Membership Plans:");
 
                         setColor(GREEN);
-                        cout << "   [1] Basic Plan - $20\n";
+                        cout << "\n" << string(spaces - 1, ' ') << "   [1] Basic Plan - $20";
 
                         setColor(PURPLE);
-                        cout << "   [2] Standard Plan - $35\n";
+                        cout << "\n" << string(spaces - 1, ' ') << "   [2] Standard Plan - $35";
 
                         setColor(YELLOW);
-                        cout << "   [3] Premium Plan - $50\n";
+                        cout << "\n" << string(spaces - 1, ' ') << "   [3] Premium Plan - $50";
 
                         setColor(RED);
-                        cout << "   [4] VIP Plan - $100\n";
+                        cout << "\n" << string(spaces - 1, ' ') << "   [4] VIP Plan - $100";
 
                         setColor(WHITE);
-                        cout << "   [5] Back to Dashboard\n\n";
+                        cout << "\n" << string(spaces - 1, ' ') << "   [5] Back to Dashboard\n\n";
 
-            cout <<string(40, ' ') << "Choose a plan to view details";  bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
+            cout <<string(43, ' ') << "Choose a plan to view details";  bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
 
                         if (!(cin >> plan)) {
                             cin.clear();
@@ -1062,16 +1095,17 @@ int main() {
                             cout << "\nInvalid plan selection.";
                             setColor(WHITE);
                             Sleep(600);
+                            system("cls");
                             continue;
                         }
 
                         if (!paid) {
                             setColor(RED);
-                            cout << "\nPayment cancelled. No plan was activated.";
+                            cout << "\n" <<string(45, ' ') << "Payment cancelled. No plan was activated.";
                             setColor(WHITE);
 
-                            cout << "\nReturning to Membership Plans...";
-                            Sleep(600);
+                            cout << "\n" <<string(45, ' ') << "Returning to Membership Plans...";
+                            Sleep(2000);
                             continue;
                         }
 
@@ -1082,9 +1116,9 @@ int main() {
                                            currentUser.membershipPlan,
                                            currentUser.membershipStatus)) {
                             setColor(GREEN);
-                            cout << "\nPayment successful via " << paidWith << "!";
-                            cout << "\nYour " << newPlan << " is now active.";
-                        }
+                            cout << "\n" <<string(45, ' ') << "Payment successful via " << paidWith << "!";
+                            cout << "\n" <<string(45, ' ') << "Your " << newPlan << " is now active.";
+                    }
                         else {
                             currentUser.membershipPlan = previousPlan;
                             currentUser.membershipStatus = previousStatus;
@@ -1095,7 +1129,7 @@ int main() {
 
                         setColor(WHITE);
 
-                        cout << "\nPress Enter to return to the dashboard...";
+                        cout <<string(45, ' ') << "Press Enter to return to the dashboard...";
                         cin.get();
                         break;
                     }
@@ -1104,17 +1138,20 @@ int main() {
                 }
 
                 case 2:
+                	
                     system("cls");
+                    bold(); setHexColor("#ff9572");
+                    cout << "\n\n\n\n";
+                    centered ("===========  A C C O U N T  I N F O R M A T I O N  =========== ");
+                    unbold();
 
-                    setColor(CYAN);
-                    cout << "\nYou selected: My Account Information." << endl;
-
-                    setColor(WHITE);
-                    cout << "\nFull Name: " << currentUser.fullName << endl;
-                    cout << "Email: " << currentUser.email << endl;
-                    cout << "Membership Plan: " << currentUser.membershipPlan << endl;
-                    cout << "Membership Status: " << currentUser.membershipStatus << endl;
-                    cout << "\nPress any key to return to the dashboard..." << endl;
+                    setColor(GRAY);
+                    cout << "\n\n\n" <<string(35, ' ') << "Full Name: " << currentUser.fullName << endl;
+                    cout << "\n" <<string(35, ' ') << "Email: " << currentUser.email << endl;
+                    cout << "\n" <<string(35, ' ') << "Membership Plan: " << currentUser.membershipPlan << endl;
+                    cout << "\n" <<string(35, ' ') << "Membership Status: " << currentUser.membershipStatus << "\n\n\n\n";
+                    centered ( "Press any key to return to the dashboard..." );
+                    cout << endl;
                     cin.get();
                     break;
 
@@ -1130,66 +1167,7 @@ int main() {
                     cin.get();
                     break;
 
-                case 5: {
-                    system("cls");
-                    setColor(CYAN);
-
-                    cout << "\nYou selected: Payment and Billing." << endl;
-
-                    setColor(WHITE);
-
-                    if (currentUser.membershipPlan == "None") {
-                        cout << "\nPlease select a membership plan first." << endl;
-                    }
-                    else {
-                        int price = 0;
-
-                        if (currentUser.membershipPlan == "Basic Plan")
-                            price = 20;
-                        else if (currentUser.membershipPlan == "Standard Plan")
-                            price = 35;
-                        else if (currentUser.membershipPlan == "Premium Plan")
-                            price = 50;
-                        else if (currentUser.membershipPlan == "VIP Plan")
-                            price = 100;
-
-                        if (price == 0) {
-                            cout << "\nInvalid membership plan." << endl;
-                        }
-                        else {
-                            bool paid = false;
-                            string paidWith = "";
-                            string previousStatus = currentUser.membershipStatus;
-
-                            collectPayment(currentUser.membershipPlan, price, paid, paidWith);
-
-                            if (paid) {
-                                if (saveMembership(currentUser.email, currentUser.membershipPlan, "Active")) {
-                                    currentUser.membershipStatus = "Active";
-
-                                    setColor(GREEN);
-                                    cout << "\nPayment confirmed via " << paidWith << "!" << endl;
-                                    cout << "Your membership is now active." << endl;
-                                }
-                                else {
-                                    currentUser.membershipStatus = previousStatus;
-
-                                    setColor(RED);
-                                    cout << "\nFailed to save membership information." << endl;
-                                }
-                            }
-                            else {
-                                setColor(RED);
-                                cout << "\nPayment cancelled or invalid." << endl;
-                            }
-                        }
-                    }
-
-                    setColor(WHITE);
-                    break;
-                }
-
-                case 6:
+                case 5:
                     system("cls");
                     
                     setHexColor("#4EFA30");
@@ -1208,7 +1186,7 @@ int main() {
 
                 default:
                     system("cls");
-                    setColor(CYAN);
+                    setColor(RED);
                     cout << "\n\n\n\nInvalid choice. Please try again." << endl;
                     setColor(WHITE);
 
