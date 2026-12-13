@@ -742,13 +742,13 @@ void renewMembership(User& currentUser) {
 
     setColor(CYAN);
     bold();
-    int reMembership = (120 - string("===============  R E N E W  M E M B E R S H I P  ===============" ).length()) / 2;
-    cout << string(reMembership, ' ') << "===============  R E N E W  M E M B E R S H I P  ===============";
+    centered("===============  R E N E W  M E M B E R S H I P  ===============");
     unbold();
     setColor(WHITE);
 
     if (currentUser.membershipPlan == "None") {
         cout << "\nPlease select a membership plan first.";
+        Sleep(1000);
         return;
     }
 
@@ -883,14 +883,18 @@ int main() {
                 system("cls");
                 cout <<endl;
                     setHexColor("#ff7d51");  bold();
-                centered("WELCOME TO THE REGISTRATION!"); cout <<endl <<endl;
+                centered("WELCOME TO THE REGISTRATION!"); cout <<endl;
+                    setHexColor("#3C3C3C");
+                centered("Enter 0 to go back"); cout <<endl<<endl;
                     setColor(WHITE);           unbold();
 
                 while (!loggedIn) {
 					if (alreadyRegistered == 1) {
 					cout <<endl;
                     setHexColor("#ff7d51");  bold();
-                	centered("WELCOME TO THE REGISTRATION!"); cout <<endl <<endl;
+                	centered("WELCOME TO THE REGISTRATION!"); cout <<endl;
+                    setHexColor("#3C3C3C");
+                centered("Enter 0 to go back"); cout <<endl<<endl;
                     setColor(WHITE);           unbold();
 					}
                     cout << "\n";
@@ -902,6 +906,16 @@ int main() {
                     getline(cin, currentUser.email);
                         if (currentUser.email == "0") {break;}
                         setColor(WHITE);
+
+                    if (!isValidEmail(currentUser.email)) {
+                        setColor(RED);
+                        cout << "\nInvalid email address. Please try again.";
+                        setColor(WHITE);
+                        loading(2);
+                        alreadyRegistered = 1;
+                        system("cls");
+                        continue;
+                    }                        
                     cout << "\n   Password";                        bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.password);
                     if (currentUser.password == "0") {break;}
@@ -909,9 +923,8 @@ int main() {
                     cout << "\n   Confirm Password";                bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, confirmPassword);
 
-                    if (confirmPassword == "0") {
-                        break;
-                    }
+                    if (confirmPassword == "0") {break;}
+
                     if (currentUser.password != confirmPassword) {
                         setColor(RED);
                         cout << "\nPasswords do not match. Please try again.";
@@ -929,15 +942,6 @@ int main() {
                         loading(2);
                         alreadyRegistered = 1;
                         system ("cls");
-                        continue;
-                    }
-                    if (!isValidEmail(currentUser.email)) {
-                        setColor(RED);
-                        cout << "\nInvalid email address. Please try again.";
-                        setColor(WHITE);
-                        loading(2);
-                        alreadyRegistered = 1;
-                        system("cls");
                         continue;
                     }
 
@@ -992,11 +996,17 @@ int main() {
                 cout << "\n\n\n\n\n";
                 setHexColor("#D15B32");  bold();
                 centered("==================  L O G  I N  ==================");
-                setColor(WHITE);           unbold();         cout <<"\n\n\n\n\n\n";
+                cout << endl;              unbold(); 
+                setHexColor("#3C3C3C");   
+                centered("Enter 0 to go back");     
+                setColor(WHITE);
+                cout <<"\n\n\n\n\n\n";
                      cout << string(30, ' ') << "Email";                 bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();  
     setHexColor("#ffa588");     getline(cin, email);       cout <<"\n\n";
+                    if (currentUser.email == "0") {break;}
     setColor(WHITE); cout << string(30, ' ') << "Password";              bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();   
     setHexColor("#ffa588");     getline(cin, password);
+                    if (currentUser.password == "0") {break;}
 
                 if (email.empty() || password.empty()) {
                     setColor(RED);
@@ -1029,12 +1039,12 @@ int main() {
 
                 if (loggedIn) {
                     setColor(GREEN);
-                    cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n Login successful.";
+                    cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n    Login successful.";
                     setColor(WHITE);
                     Sleep(700);
                 } else {
                     setColor(RED);
-                    cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n Incorrect email or password." << endl;
+                    cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n    Incorrect email or password." << endl;
                     setColor(WHITE);
                     Sleep(700);
                 }
@@ -1081,7 +1091,7 @@ int main() {
         */
             setHexColor("#F2B27D");
             bold(); cout << endl;
-            centered("W e l c o m e,  " + currentUser.fullName + " !");
+            centered("W E L C O M E,  " + currentUser.fullName + " !");
             unbold();
             cout << "\n\n\n\n";
 
@@ -1232,7 +1242,7 @@ int main() {
                                            currentUser.membershipStatus)) {
                             setColor(GREEN);
                             cout << "\n Payment successful ";setColor(WHITE); 
-                            cout<< " via" << paidWith << "!";
+                            cout<< " via " << paidWith << "!";
                             cout << "\n Your "; membershipPlanColor(newPlan); 
                             cout << newPlan;
                             setColor(WHITE);
