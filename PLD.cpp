@@ -7,7 +7,7 @@
 #include <cstdio>
 using namespace std;
 
-// GROUP 8 MEMBERS:
+//GROUP 8 MEMBERS:
 // 1. Genavia, Jhon Wilson M.
 // 2. Esquilador, Jose Miguel T.
 // 3. Pontillas, Rhian Jane P.
@@ -60,34 +60,21 @@ void unbold(){
 //To simulate countdown its 3 secs
 void countdown() {
     for (int i = 3; i >= 1; i--) {
-
-        if (i == 3) {
-            setColor(WHITE);
-        }
-        else if (i == 2) {
-            setColor(YELLOW);
-        }
-        else {
-            setColor(RED);
-        }
-
+        if (i == 3) {setColor(WHITE);}
+        else if (i == 2) {setColor(YELLOW);}
+        else {setColor(RED);}
         cout << i << flush;
         Sleep(1000);
 
         cout << "\b \b" << flush;
     }
-
-    setColor(WHITE);
-}
+    setColor(WHITE);}
 void loading(int seconds) {
-
     for (int i = 0; i < seconds; i++) {
         cout << ".";
-        Sleep(1000);
-    }
-
-    cout << endl;
-}
+        Sleep(1000);}
+        cout << endl;
+        }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //It makes your text Centered
@@ -95,12 +82,10 @@ void centered(string text) {
     int consoleWidth = 120;
     int spaces = (consoleWidth - text.length()) / 2;
 
-    if (spaces < 0) {
-        spaces = 0;
-    }
+    if (spaces < 0) {spaces = 0;}
 
     cout << string(spaces, ' ') << text;
-}
+    }
 
 //Just the Logo with gradient thats it
 void LOGO() {
@@ -113,14 +98,16 @@ void LOGO() {
         "#D15B32",  // Medium brown
         "#DC7042",  // Peach
         "#E58650"   // Light peach
-    };
+        };
 
-    string logo[] = {
+    string logo[] = {   
+
         " ███  ████  █████ █   █   █████ █████ █████ █   █ █████  ████  ████",
         "█   █ █   █ █      █ █    █       █     █   ██  █ █     █     █    ",
         "█████ ████  ████    █     ████    █     █   █ █ █ ████   ███   ███ ",
         "█   █ █     █      █ █    █       █     █   █  ██ █         █     █",
         "█   █ █     █████ █   █   █     █████   █   █   █ █████ ████  █████"
+
     };
 
     int adjustment[] = {0, 0, 0, 0, 0};
@@ -142,7 +129,7 @@ void LOGO() {
 
     cout << endl << endl;
 }
-//
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 void MENU(){
     cout <<endl;
     int spacer = 47;
@@ -182,11 +169,12 @@ void MENU(){
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Define a User struct to hold account information.////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 struct User {
-    string fullName;
-    string email;
-    string password;
-    string membershipPlan;
-    string membershipStatus;
+
+        string fullName;
+        string email;
+        string password;
+        string membershipPlan;
+        string membershipStatus;
 };
 
 // Function to read all lines from a file and return them as a vector of strings.////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -196,14 +184,12 @@ vector<string> readAllLines(string fileName) {
     ifstream file(fileName);
     string line;
 
-    while (getline(file, line)) {
-        lines.push_back(line);
-    }
+    while (getline(file, line)) {lines.push_back(line);}
 
     file.close();
 
     return lines;
-}
+    }
 
 bool writeAllLines(string fileName, const vector<string>& lines) {
     ofstream file(fileName);
@@ -222,7 +208,7 @@ bool writeAllLines(string fileName, const vector<string>& lines) {
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// Update the full name of an existing account.
+// Update the full name of an existing account//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 bool updateFullName(string email, string newFullName) {
 
     vector<string> lines = readAllLines("users.txt");
@@ -309,7 +295,6 @@ bool updatePassword(string email, string newPassword) {
             return writeAllLines("users.txt", lines);
         }
     }
-
     return false;
 }
 
@@ -696,7 +681,6 @@ void editAccountMenu(User& currentUser) {
                 Sleep(1000);
                 break;
             }
-
             case 3: {
                 string newPassword;
                 setColor (WHITE);
@@ -723,7 +707,6 @@ void editAccountMenu(User& currentUser) {
                 Sleep(1000);
                 break;
             }
-
             case 4:
                 return;
 
@@ -902,23 +885,49 @@ int main() {
                     getline(cin, currentUser.fullName);
                         if (currentUser.fullName == "0") {break;}
                         setColor(WHITE);
-                    cout << "\n   Email";                           bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
-                    getline(cin, currentUser.email);
-                        if (currentUser.email == "0") {break;}
-                        setColor(WHITE);
 
-                    if (!isValidEmail(currentUser.email)) {
+                        if (currentUser.fullName.empty()){
                         setColor(RED);
-                        cout << "\nInvalid email address. Please try again.";
-                        setColor(WHITE);
+                        cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+                        << "All fields are required. Please try again";
+
                         loading(2);
+                        setColor(WHITE);
                         alreadyRegistered = 1;
                         system("cls");
                         continue;
-                    }                        
+                        }
+                    cout << "\n   Email";                                    bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
+                    getline(cin, currentUser.email);
+                        if (currentUser.email == "0") {break;}
+                        setColor(WHITE);
+                        if (currentUser.email.empty()){ 
+                        setColor (RED); 
+                        cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+                        << "All fields are required. Please try again";
+                        loading(2);                        
+                        setColor(WHITE);
+
+                        alreadyRegistered = 1;
+                        system("cls");
+                        continue;
+                        }
+                   
                     cout << "\n   Password";                        bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, currentUser.password);
                     if (currentUser.password == "0") {break;}
+
+                        if (currentUser.password.empty()){
+                        setColor(RED);
+                        cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+                        <<"All fields are required. Please try again";
+                        loading(2);
+                        setColor(WHITE);
+                        alreadyRegistered = 1;
+                        system("cls");
+                        continue;
+                        }
+                   
                         setColor(WHITE);
                     cout << "\n   Confirm Password";                bold(); setHexColor("#ff9572"); cout << " 〈 ";  unbold();
                     getline(cin, confirmPassword);
@@ -933,17 +942,19 @@ int main() {
                         alreadyRegistered = 1;
                         system("cls");
                         continue;
-                    }
+                        }
+
                     cout << "\n";
-                    if (currentUser.fullName.empty() || currentUser.email.empty() || currentUser.password.empty()) {
-                        cout << "All fields are required. Please try again" << endl;
-                        Sleep(100);
-                        cout << ".";
+
+                                        if (!isValidEmail(currentUser.email)) {
+                        setColor(RED);
+                        cout << "\nInvalid email address. Please try again.";
+                        setColor(WHITE);
                         loading(2);
                         alreadyRegistered = 1;
-                        system ("cls");
+                        system("cls");
                         continue;
-                    }
+                    }     
 
                     if (emailIsRegistered(currentUser.email)) {
                     	setColor (RED);
@@ -1292,8 +1303,8 @@ int main() {
                     break;
 
                 case 3:
+
                     system("cls");
-                    
                     editAccountMenu(currentUser);
                     break;
 
